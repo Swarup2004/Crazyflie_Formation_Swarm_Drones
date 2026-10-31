@@ -1,0 +1,325 @@
+{
+ "show_cbf": {
+  "outcome": "completed",
+  "transitions_completed": 6,
+  "min_ellipsoid_metric_measured": 3.7691363219017733,
+  "plan_ms_max": 0.0967499945545569,
+  "arrival_spread_max_s": 0.4499999999999922,
+  "hold_rms_max_m": 0.029687413770567352,
+  "telemetry_age_ms": {
+   "mean": 42.04137180184511,
+   "p95": 40.000000000000036,
+   "max": 139.99999999999702
+  },
+  "cbf": {
+   "cycles": 1837,
+   "active_cycles": 0,
+   "fallbacks": 0,
+   "solve_ms_mean": 0.13349140653116517,
+   "solve_ms_max": 0.23358399630524218
+  },
+  "min_true": 3.8230487663370827,
+  "steps": [
+   {
+    "step": "line",
+    "plan_ms": 0.0967499945545569,
+    "duration_planned": 11.243748262923713,
+    "arrival_spread": 0.4499999999999922,
+    "transition_time": 9.649999999999796,
+    "hold_rms_m": 0.008697642555782387,
+    "min_metric": 4.631129852936595
+   },
+   {
+    "step": "square",
+    "plan_ms": 0.06654100434388965,
+    "duration_planned": 4.192627457812826,
+    "arrival_spread": 0.05000000000000071,
+    "transition_time": 3.4000000000000483,
+    "hold_rms_m": 0.008650411333322193,
+    "min_metric": 4.613064322733332
+   },
+   {
+    "step": "diamond",
+    "plan_ms": 0.070416004746221,
+    "duration_planned": 2.3687203458562265,
+    "arrival_spread": 0.04999999999999005,
+    "transition_time": 1.849999999999632,
+    "hold_rms_m": 0.00880061565801909,
+    "min_metric": 5.589326088472024
+   },
+   {
+    "step": "tetrahedron",
+    "plan_ms": 0.05991700163576752,
+    "duration_planned": 3.778020314930259,
+    "arrival_spread": 0.0999999999999801,
+    "transition_time": 3.049999999999393,
+    "hold_rms_m": 0.00848758093451598,
+    "min_metric": 3.7691363219017733
+   },
+   {
+    "step": "rotating_square",
+    "plan_ms": 0.06220900104381144,
+    "duration_planned": 3.50780380010041,
+    "arrival_spread": 0.04999999999999716,
+    "transition_time": 2.799999999999841,
+    "hold_rms_m": 0.029687413770567352,
+    "min_metric": 3.7834939679779125
+   },
+   {
+    "step": "line",
+    "plan_ms": 0.05841699748998508,
+    "duration_planned": 3.031860964608939,
+    "arrival_spread": 0.04999999999999716,
+    "transition_time": 2.4499999999998607,
+    "hold_rms_m": 0.008654187455896918,
+    "min_metric": 5.795499871513326
+   }
+  ]
+ },
+ "show_baseline": {
+  "outcome": "completed",
+  "transitions_completed": 6,
+  "min_ellipsoid_metric_measured": 3.7691363219017733,
+  "plan_ms_max": 0.11541599815245718,
+  "arrival_spread_max_s": 0.4499999999999922,
+  "hold_rms_max_m": 0.029687413770567352,
+  "telemetry_age_ms": {
+   "mean": 42.04137180184511,
+   "p95": 40.000000000000036,
+   "max": 139.99999999999702
+  },
+  "cbf": {
+   "cycles": 1837,
+   "active_cycles": 0,
+   "fallbacks": 0,
+   "solve_ms_mean": 0.0,
+   "solve_ms_max": 0.0
+  },
+  "min_true": 3.8230487663370827,
+  "steps": [
+   {
+    "step": "line",
+    "plan_ms": 0.06066700007067993,
+    "duration_planned": 11.243748262923713,
+    "arrival_spread": 0.4499999999999922,
+    "transition_time": 9.649999999999796,
+    "hold_rms_m": 0.008697642555782387,
+    "min_metric": 4.631129852936595
+   },
+   {
+    "step": "square",
+    "plan_ms": 0.08479200187139213,
+    "duration_planned": 4.192627457812826,
+    "arrival_spread": 0.05000000000000071,
+    "transition_time": 3.4000000000000483,
+    "hold_rms_m": 0.008650411333322193,
+    "min_metric": 4.613064322733332
+   },
+   {
+    "step": "diamond",
+    "plan_ms": 0.06162499630590901,
+    "duration_planned": 2.3687203458562265,
+    "arrival_spread": 0.04999999999999005,
+    "transition_time": 1.849999999999632,
+    "hold_rms_m": 0.00880061565801909,
+    "min_metric": 5.589326088472024
+   },
+   {
+    "step": "tetrahedron",
+    "plan_ms": 0.11541599815245718,
+    "duration_planned": 3.778020314930259,
+    "arrival_spread": 0.0999999999999801,
+    "transition_time": 3.049999999999393,
+    "hold_rms_m": 0.00848758093451598,
+    "min_metric": 3.7691363219017733
+   },
+   {
+    "step": "rotating_square",
+    "plan_ms": 0.04600000102072954,
+    "duration_planned": 3.50780380010041,
+    "arrival_spread": 0.04999999999999716,
+    "transition_time": 2.799999999999841,
+    "hold_rms_m": 0.029687413770567352,
+    "min_metric": 3.7834939679779125
+   },
+   {
+    "step": "line",
+    "plan_ms": 0.06054199911886826,
+    "duration_planned": 3.031860964608939,
+    "arrival_spread": 0.04999999999999716,
+    "transition_time": 2.4499999999998607,
+    "hold_rms_m": 0.008654187455896918,
+    "min_metric": 5.795499871513326
+   }
+  ]
+ },
+ "cross_cbf": {
+  "outcome": "completed",
+  "transitions_completed": 3,
+  "min_ellipsoid_metric_measured": 1.9273839520206142,
+  "plan_ms_max": 0.04008300311397761,
+  "arrival_spread_max_s": 0.09999999999999787,
+  "hold_rms_max_m": 0.00899021133661919,
+  "telemetry_age_ms": {
+   "mean": 42.66055045871475,
+   "p95": 79.99999999999619,
+   "max": 139.99999999999702
+  },
+  "cbf": {
+   "cycles": 545,
+   "active_cycles": 52,
+   "fallbacks": 0,
+   "solve_ms_mean": 0.15760700825771629,
+   "solve_ms_max": 0.7663330034120008
+  },
+  "min_true": 1.9888757987828207,
+  "steps": [
+   {
+    "step": "square",
+    "plan_ms": 0.04008300311397761,
+    "duration_planned": 7.252154852180143,
+    "arrival_spread": 0.09999999999999787,
+    "transition_time": 5.999999999999873,
+    "hold_rms_m": 0.008743274570578295,
+    "min_metric": 4.633526424468095
+   },
+   {
+    "step": "cross",
+    "plan_ms": 0.019999999494757503,
+    "duration_planned": 5.303318826929776,
+    "arrival_spread": 0.05000000000000071,
+    "transition_time": 4.499999999999975,
+    "hold_rms_m": 0.00899021133661919,
+    "min_metric": 1.9290715783025705
+   },
+   {
+    "step": "cross back",
+    "plan_ms": 0.01945799886016175,
+    "duration_planned": 5.3032225410720235,
+    "arrival_spread": 0.05000000000000071,
+    "transition_time": 4.500000000000064,
+    "hold_rms_m": 0.008599430060337516,
+    "min_metric": 1.9273839520206142
+   }
+  ]
+ },
+ "cross_baseline": {
+  "outcome": "aborted: safety stop: cf3-cf4: ellipsoid distance 0.93 < 1",
+  "transitions_completed": 1,
+  "min_ellipsoid_metric_measured": 0.9257834222974178,
+  "plan_ms_max": 0.04104199615539983,
+  "arrival_spread_max_s": 0.09999999999999787,
+  "hold_rms_max_m": 0.008743274570578295,
+  "telemetry_age_ms": {
+   "mean": 42.81456953642299,
+   "p95": 87.49999999999761,
+   "max": 139.99999999999702
+  },
+  "cbf": {
+   "cycles": 302,
+   "active_cycles": 0,
+   "fallbacks": 0,
+   "solve_ms_mean": 0.0,
+   "solve_ms_max": 0.0
+  },
+  "min_true": 0.3268009739910391,
+  "steps": [
+   {
+    "step": "square",
+    "plan_ms": 0.04104199615539983,
+    "duration_planned": 7.252154852180143,
+    "arrival_spread": 0.09999999999999787,
+    "transition_time": 5.999999999999873,
+    "hold_rms_m": 0.008743274570578295,
+    "min_metric": 4.633526424468095
+   }
+  ]
+ },
+ "faults": {
+  "link": {
+   "detected_as": "link",
+   "detect_delay_s": 0.35,
+   "land_command_ms": 0.0,
+   "outcome": "aborted: safety stop: cf2: no telemetry for 340 ms",
+   "min_true_metric": 4.713506249307656,
+   "n_events": 1
+  },
+  "battery": {
+   "detected_as": "battery",
+   "detect_delay_s": 0.55,
+   "land_command_ms": 0.0,
+   "outcome": "aborted: safety stop: cf2: battery 3.00 V",
+   "min_true_metric": 4.713506249307656,
+   "n_events": 1
+  },
+  "flyaway": {
+   "detected_as": "tracking",
+   "detect_delay_s": 0.85,
+   "land_command_ms": 0.0,
+   "outcome": "aborted: safety stop: cf2: 0.47 m from its setpoint, not following commands",
+   "min_true_metric": 2.604612272606463,
+   "n_events": 1
+  },
+  "jump": {
+   "detected_as": "jump",
+   "detect_delay_s": 0.1,
+   "land_command_ms": 0.0,
+   "outcome": "aborted: safety stop: cf2: position jumped 0.48 m",
+   "min_true_metric": 4.713506249307656,
+   "n_events": 1
+  }
+ },
+ "hover_jitter_mm": [
+  4.9,
+  5.0,
+  4.8
+ ],
+ "downwash": {
+  "gaps": [
+   0.9,
+   0.7,
+   0.55,
+   0.45,
+   0.35
+  ],
+  "result": [
+   [
+    0.9,
+    0.0051779840425556604,
+    0.014916393442622983
+   ],
+   [
+    0.7,
+    0.005397156969492344,
+    0.014783606557376965
+   ],
+   [
+    0.55,
+    0.009020331303242101,
+    0.021016393442622978
+   ],
+   [
+    0.45,
+    0.0231598553228853,
+    0.03431639344262296
+   ],
+   [
+    0.35,
+    0.039583960932918376,
+    0.05271639344262293
+   ]
+  ],
+  "smallest_ok": 0.45
+ },
+ "config": {
+  "R_XY": 0.15,
+  "R_Z": 0.3,
+  "CBF_MARGIN": 0.1,
+  "CBF_GAMMA": 2.0,
+  "V_MAX": 0.5,
+  "A_MAX": 0.6,
+  "LINK_TIMEOUT": 0.3,
+  "FORMATION_TOL": 0.1,
+  "SETPOINT_LEAD": 0.15
+ }
+}

@@ -1,0 +1,42 @@
+<section id="procedure" data-transition="fade" style="background:#F6F6F2;color:#2E3A44;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#B9481A">Every flight</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">No drone leaves the floor until five checks pass</h2>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:24px">
+<div style="display:flex;flex-direction:column;gap:12px;background:#FDFDFB;padding:32px;border-radius:16px;border:1px solid #DEDDD6">
+<x-icon name="Lightning" style="color:#B9481A;width:48px;height:48px"></x-icon>
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">Battery</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">At least 3.7 V at rest</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;background:#FDFDFB;padding:32px;border-radius:16px;border:1px solid #DEDDD6">
+<x-icon name="Globe" style="color:#B9481A;width:48px;height:48px"></x-icon>
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">Lighthouse</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">2 or more base stations in use</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;background:#FDFDFB;padding:32px;border-radius:16px;border:1px solid #DEDDD6">
+<x-icon name="Clock" style="color:#B9481A;width:48px;height:48px"></x-icon>
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">Settled</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">Estimate still for 2 s</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;background:#FDFDFB;padding:32px;border-radius:16px;border:1px solid #DEDDD6">
+<x-icon name="Search" style="color:#B9481A;width:48px;height:48px"></x-icon>
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">Spacing</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">On the floor, inside the fence, 0.5 m apart</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px;background:#FDFDFB;padding:32px;border-radius:16px;border:1px solid #DEDDD6">
+<x-icon name="Users" style="color:#B9481A;width:48px;height:48px"></x-icon>
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">People</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">Net closed, one person at the keys, typed yes</p>
+</div>
+</div>
+<div style="display:flex;gap:24px;align-items:center;background:#13202B;padding:40px;border-radius:16px">
+<x-icon name="Key" style="color:#F08A5D;width:56px;height:56px"></x-icon>
+<p style="flex:1;font-size:32px;line-height:1.4;color:#F3F2EC">In the air: SPACE lands all, K cuts all motors, Ctrl+C lands all and a second press cuts. Takeoff height 0.5 m.</p>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between">
+<p style="font-size:24px;color:#6B7782">Crazyformation · Check-in 3</p>
+<p style="font-size:24px;color:#6B7782">2</p>
+</div>
+<aside>The first four checks are automatic: the software refuses to take off if any one fails, for any drone. The fifth is people, and the software only asks for a typed yes. Unit tests are run before each session.</aside>
+</section>

@@ -1,0 +1,45 @@
+<section id="safety" data-transition="fade" style="background:#F6F6F2;color:#2E3A44;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#B9481A">Supervisory safety (FR6, R6)</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">Seven checks every cycle, one response: land all</h2>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px;background:#FDFDFB;padding:32px;border-radius:16px;border:1px solid #DEDDD6">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">Separation</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">Pair inside the keep-out: hover 1 s, then land</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;background:#FDFDFB;padding:32px;border-radius:16px;border:1px solid #DEDDD6">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">Geofence</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">Arena minus 0.4 m, ceiling 2.5 m</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;background:#FDFDFB;padding:32px;border-radius:16px;border:1px solid #DEDDD6">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">Link</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">No telemetry for 300 ms</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;background:#FDFDFB;padding:32px;border-radius:16px;border:1px solid #DEDDD6">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">Battery</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">Under 3.2 V for half a second</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;background:#FDFDFB;padding:32px;border-radius:16px;border:1px solid #DEDDD6">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">Estimate jump</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">More than 25 cm between samples</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;background:#FDFDFB;padding:32px;border-radius:16px;border:1px solid #DEDDD6">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">Tracking</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">30 cm from its setpoint: a flyaway</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;background:#FDFDFB;padding:32px;border-radius:16px;border:1px solid #DEDDD6">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">E-stop keys</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">SPACE lands all, K cuts all motors</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;background:#13202B;padding:32px;border-radius:16px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#F3F2EC">Same cycle</h3>
+<p style="font-size:24px;line-height:1.4;color:#BFCBD3">Land all goes out in the cycle the fault is seen</p>
+</div>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between">
+<p style="font-size:24px;color:#6B7782">Crazyformation · Final</p>
+<p style="font-size:24px;color:#6B7782">7</p>
+</div>
+<aside>The monitor runs on the measured states, independent of the planner and the CBF. The tracking check was added after a simulated flyaway showed a gap: a drone that ignores its setpoints is invisible to the CBF, which works on setpoints. In simulation every injected fault was caught and land all was sent in the same 50 ms cycle; the hardware numbers are on the results slide.</aside>
+</section>

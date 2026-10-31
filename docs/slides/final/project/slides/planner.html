@@ -1,0 +1,28 @@
+<section id="planner" data-transition="fade" style="background:#F6F6F2;color:#2E3A44;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#B9481A">Shapes, assignment, synchronized moves</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">Hungarian assignment, then everyone arrives together</h2>
+</div>
+<div style="display:flex;gap:48px;align-items:center">
+<img src="/_blob/92ba37bfbabba41d1df87adae697b051" alt="Top and side view of four simulated drones flying line, square, diamond, tetrahedron, rotating square and line, with the slots marked as circles" style="width:1060px;height:525px;object-fit:contain;background:#FCFCFB;border-radius:16px">
+<div style="flex:1;display:flex;flex-direction:column;gap:32px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">Five shapes</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">Line, square, diamond, tetrahedron (3D), rotating square</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">Optimal assignment</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">Minimum total squared distance; this alone keeps paths apart</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">One duration</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">Minimum-jerk straight lines, timed by the longest move</p>
+</div>
+</div>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between">
+<p style="font-size:24px;color:#6B7782">Crazyformation · Final · simulation</p>
+<p style="font-size:24px;color:#6B7782">4</p>
+</div>
+<aside>Each transition: the Hungarian algorithm assigns drones to slots by minimum total squared distance; this is the CAPT result of Turpin, Michael and Kumar, which with synchronized straight lines keeps paths from crossing. All drones then follow the minimum-jerk profile with the same duration T, chosen so the longest move respects the speed and acceleration limits. Planning takes well under a millisecond against the 100 ms requirement.</aside>
+</section>

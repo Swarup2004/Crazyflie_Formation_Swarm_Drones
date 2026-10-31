@@ -1,0 +1,32 @@
+<section id="shapes" data-transition="fade" style="background:#F6F6F2;color:#2E3A44;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#B9481A">Shapes, assignment, synchronized moves</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">Five shapes, one 3D, all drones arrive together</h2>
+</div>
+<div style="display:flex;gap:48px;align-items:center">
+<img src="/_blob/56ab9e6b62d9acb4bc0bb88de7c723f2" alt="Top and side view of the four simulated drones flying line, square, diamond, tetrahedron, rotating square and line, with the slots marked as circles" style="width:1060px;height:525px;object-fit:contain;background:#FCFCFB;border-radius:16px">
+<div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:32px">
+<div style="display:flex;flex-direction:column;gap:4px">
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">0.05</p>
+<p style="font-size:24px;line-height:1.3;color:#4A5661">ms to plan<br>(target 100 ms)</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">0.45</p>
+<p style="font-size:24px;line-height:1.3;color:#4A5661">s worst arrival spread (target 0.5 s)</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">0.9</p>
+<p style="font-size:24px;line-height:1.3;color:#4A5661">cm error in a static hold (target 5 cm)</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">6/6</p>
+<p style="font-size:24px;line-height:1.3;color:#4A5661">transitions completed</p>
+</div>
+</div>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between">
+<p style="font-size:24px;color:#6B7782">Crazyformation · Check-in 1 · simulation</p>
+<p style="font-size:24px;color:#6B7782">5</p>
+</div>
+<aside>Shapes: line, square, diamond, tetrahedron and a rotating square. Before each move, the Hungarian algorithm assigns drones to slots by minimum total squared distance. All drones then fly straight lines with a minimum-jerk profile and the same duration, set by the longest move and the speed and acceleration limits, so they leave and arrive together. The rotating square is the one place the error grows, to 3 cm, from the controller lag on a moving target; still under the 5 cm target. All numbers here are from the simulator.</aside>
+</section>

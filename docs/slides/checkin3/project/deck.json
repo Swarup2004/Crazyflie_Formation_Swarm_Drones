@@ -1,0 +1,18 @@
+{
+  "v": 4,
+  "createdOnFiles": {"v": 1, "at": "2026-10-31T20:30:00Z"},
+  "lists": "css",
+  "title": "Crazyformation Check-in 3: First Flights",
+  "order": ["cover", "procedure", "hover", "tracking", "downwash", "twodrones", "swap", "next"],
+  "sections": {
+    "s1": {"description": "How flights are run safely", "start": "cover"},
+    "s2": {"description": "One drone: hover, tracking and the downwash test", "start": "hover"},
+    "s3": {"description": "Two drones: shapes and a head-on swap with the CBF", "start": "twodrones"},
+    "s4": {"description": "The four-drone week", "start": "next"}
+  },
+  "faces": {
+    "space-grotesk": {"family": "Space Grotesk", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&display=swap"},
+    "ibm-plex-sans": {"family": "IBM Plex Sans", "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap"}
+  },
+  "designSystems": []
+}

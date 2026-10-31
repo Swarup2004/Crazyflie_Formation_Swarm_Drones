@@ -1,0 +1,29 @@
+<section id="station" data-transition="fade" style="background:#F6F6F2;color:#2E3A44;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#B9481A">The full station on the real radio (FR3)</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">State at the station is [__] ms old on average</h2>
+</div>
+<div style="display:flex;gap:24px">
+<div style="flex:1;display:flex;flex-direction:column;gap:4px;background:#FDFDFB;padding:40px;border-radius:16px;border:1px solid #DEDDD6">
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">[__] ms</p>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">mean age of the oldest drone’s state, every cycle</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:4px;background:#FDFDFB;padding:40px;border-radius:16px;border:1px solid #DEDDD6">
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">[__] ms</p>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">95th percentile (target 50 ms)</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:4px;background:#FDFDFB;padding:40px;border-radius:16px;border:1px solid #DEDDD6">
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">[__] Hz</p>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">telemetry rate per drone while the station streamed</p>
+</div>
+</div>
+<div style="display:flex;gap:24px;align-items:center;background:#13202B;padding:40px;border-radius:16px">
+<x-icon name="Lock" style="color:#F08A5D;width:56px;height:56px"></x-icon>
+<p style="flex:1;font-size:32px;line-height:1.4;color:#F3F2EC">Ground mode: the planner, CBF, monitor and logging all ran on live telemetry, while [__] motor commands were swallowed and never sent.</p>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between">
+<p style="font-size:24px;color:#6B7782">Crazyformation · Check-in 2 · run_show --ground --sequence show</p>
+<p style="font-size:24px;color:#6B7782">6</p>
+</div>
+<aside>Numbers come from the run summary file, telemetry_age_ms and telemetry_rate_hz, and the commands_swallowed count printed at the end. This is the most important ground test: it is exactly the software that will fly next week, on exactly the same radio traffic, minus the motors.</aside>
+</section>

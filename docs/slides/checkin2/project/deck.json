@@ -1,0 +1,18 @@
+{
+  "v": 4,
+  "createdOnFiles": {"v": 1, "at": "2026-10-31T20:20:00Z"},
+  "lists": "css",
+  "title": "Crazyformation Check-in 2: Ground Testing",
+  "order": ["cover", "goal", "lighthouse", "volume", "radio", "station", "failsafe", "issues", "next"],
+  "sections": {
+    "s1": {"description": "What the ground-testing week set out to prove", "start": "cover"},
+    "s2": {"description": "Localization and radio measured on the real hardware", "start": "lighthouse"},
+    "s3": {"description": "The full ground station and its failsafes on the real radio", "start": "station"},
+    "s4": {"description": "What broke, what was fixed, and the first flights", "start": "issues"}
+  },
+  "faces": {
+    "space-grotesk": {"family": "Space Grotesk", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&display=swap"},
+    "ibm-plex-sans": {"family": "IBM Plex Sans", "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap"}
+  },
+  "designSystems": []
+}

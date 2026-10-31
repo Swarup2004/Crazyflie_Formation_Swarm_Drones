@@ -1,0 +1,18 @@
+{
+  "v": 4,
+  "createdOnFiles": {"v": 1, "at": "2026-10-31T20:50:00Z"},
+  "lists": "css",
+  "title": "Crazyformation Final Presentation",
+  "order": ["cover", "problem", "arch", "planner", "cbf", "compare", "safety", "results", "demo", "limits", "close"],
+  "sections": {
+    "s1": {"description": "The problem and the system built for it", "start": "cover"},
+    "s2": {"description": "Planning, collision avoidance and safety", "start": "planner"},
+    "s3": {"description": "Results against the success criteria, and the live demo", "start": "results"},
+    "s4": {"description": "Limitations and what comes next", "start": "limits"}
+  },
+  "faces": {
+    "space-grotesk": {"family": "Space Grotesk", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&display=swap"},
+    "ibm-plex-sans": {"family": "IBM Plex Sans", "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap"}
+  },
+  "designSystems": []
+}

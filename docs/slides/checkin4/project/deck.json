@@ -1,0 +1,17 @@
+{
+  "v": 4,
+  "createdOnFiles": {"v": 1, "at": "2026-10-31T20:40:00Z"},
+  "lists": "css",
+  "title": "Crazyformation Check-in 4: Four Drones",
+  "order": ["cover", "sync", "metrics", "compare", "failures", "trials", "final"],
+  "sections": {
+    "s1": {"description": "Four drones in the air together", "start": "cover"},
+    "s2": {"description": "Every success criterion of the brief, measured", "start": "metrics"},
+    "s3": {"description": "The plan for the final demonstration", "start": "final"}
+  },
+  "faces": {
+    "space-grotesk": {"family": "Space Grotesk", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&display=swap"},
+    "ibm-plex-sans": {"family": "IBM Plex Sans", "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap"}
+  },
+  "designSystems": []
+}

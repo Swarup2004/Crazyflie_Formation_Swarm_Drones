@@ -1,0 +1,32 @@
+<section id="cbf" data-transition="fade" style="background:#F6F6F2;color:#2E3A44;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#B9481A">Collision avoidance (R5)</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">A CBF safety filter, solved every 50 ms</h2>
+</div>
+<div style="display:flex;gap:24px">
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#FDFDFB;padding:40px;border-radius:16px;border:1px solid #DEDDD6">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">Barrier for each pair</h3>
+<p style="font-size:32px;line-height:1.4;color:#13202B">h = dᵀ W d − 1 ≥ 0</p>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">d = rᵢ − rⱼ. W stretches the keep-out along z against downwash, plus a margin for tracking error</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#FDFDFB;padding:40px;border-radius:16px;border:1px solid #DEDDD6">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">Condition</h3>
+<p style="font-size:32px;line-height:1.4;color:#13202B">ḣ ≥ −γ h</p>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">Linear in the velocities; the same form keeps every drone inside the geofence</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;background:#FDFDFB;padding:40px;border-radius:16px;border:1px solid #DEDDD6">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">Quadratic program</h3>
+<p style="font-size:32px;line-height:1.4;color:#13202B">min Σ ‖u − uₙₒₘ‖²</p>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">The smallest change to the plan that meets every condition</p>
+</div>
+</div>
+<div style="display:flex;gap:24px;align-items:center;background:#13202B;padding:40px;border-radius:16px">
+<x-icon name="Verified" style="color:#F08A5D;width:64px;height:64px"></x-icon>
+<p style="flex:1;font-size:32px;line-height:1.4;color:#F3F2EC">If every pair starts safe, it stays safe. Standing still always meets every condition, so the problem can never become unsolvable.</p>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between">
+<p style="font-size:24px;color:#6B7782">Crazyformation · Final</p>
+<p style="font-size:24px;color:#6B7782">5</p>
+</div>
+<aside>The CBF follows Ames et al. and the multi-robot barrier certificates of Wang, Ames and Egerstedt, with the brief’s ellipsoid as the barrier. It acts on the references the station streams; a 10 cm margin covers the drones’ tracking error. A small sideways nudge on the planned velocity, the same direction for every pair, stops head-on pairs from freezing; it only changes the filter’s input, so the guarantee stays. With the CBF switched off the same code is the baseline the brief asks to compare against.</aside>
+</section>

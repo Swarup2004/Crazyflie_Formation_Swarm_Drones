@@ -1,0 +1,63 @@
+# Crazyformation
+
+RIS-VII final project (Swarup Patil). Four Crazyflie 2.1 drones, positioned by a
+Lighthouse V2 system with 4 base stations, are flown in formations from one
+central ground station: shapes, optimal assignment, synchronized moves, a CBF
+safety filter against collisions, and a supervisory safety layer.
+
+Client and project manager: Prof. Shashank Tamaskar. Course instructor: Prof. Sunita.
+
+## Setup (once per Mac)
+
+```bash
+conda create -y -n crazyformation -c conda-forge python=3.11 libusb git
+conda activate crazyformation
+pip install -r requirements.txt
+python -m scripts.check_setup
+```
+
+Run everything from the repo root as `python -m scripts.<name>`.
+
+## Quick start
+
+```bash
+python -m unittest discover -s tests             # 32 tests, about 2 s
+python -m scripts.run_show --sim                 # full shape show, 4 virtual drones
+python -m scripts.run_show --sim --sequence cross --no-cbf   # what happens without the CBF
+python -m scripts.make_figures                   # rebuild docs/figures
+```
+
+## Test ladder and the script for each step
+
+| Step | What | Command |
+|---|---|---|
+| 1 | Simulation, 4 virtual drones | `python -m scripts.run_show --sim [--sequence show/sync/cross] [--inject link:cf2@25]` |
+| 2 | Bench: all drones on one radio | `python -m scripts.bench_link_test --sweep` |
+| 2 | Ground test of the full GCS, nothing flies | `python -m scripts.run_show --ground --inject link:cf2@20` |
+| 3 | One drone, Lighthouse hover | `python -m scripts.run_show --real --only cf1 --sequence hover --hold 30` |
+| 4 | Two drones | `python -m scripts.run_show --real --only cf1 cf2 --sequence show` |
+| 5 | Sync check | `python -m scripts.run_show --real --sequence sync` |
+| 6 | Four drones, shapes and failure injection | `python -m scripts.run_show --real --sequence show --inject flyaway:cf3@40` |
+| 7 | Final show | `python -m scripts.run_show --real --sequence show` |
+
+Lighthouse and characterization tools: `lh_set_geometry` (4 base stations to all
+drones), `lh_check`, `lh_calibrate verify` (static accuracy), `lh_volume_map`
+(usable volume), `downwash_test` (sets R_Z), `analyze_run` (metrics and figures).
+
+Every real flight asks for `yes` before takeoff. During a flight: SPACE = land
+all, K = cut motors, Ctrl+C = land all (again = cut motors).
+
+## Layout
+
+| Folder | Contents |
+|---|---|
+| `config/` | `arena.py` (every number: arena, keep-out, limits, timeouts), `lighthouse.py` (base station poses), `drones.py` (radio addresses) |
+| `gcs/` | `state_server`, `swarm_manager`, `planner/` (shapes, assignment, trajectory, cbf), `safety`, `mission`, `faults`, `keyboard`, `run_log` |
+| `sim/` | Virtual Crazyflies behind the same interface as the real swarm |
+| `scripts/` | Hardware tools, the show runner, analysis |
+| `tests/` | Unit and end-to-end simulation tests |
+| `docs/` | Problem statement, plan, report draft, check-in slides, figures |
+| `logs/` | Every run writes timestamped CSV, events and summary files here |
+
+Hardware setup scripts were copied from the independent study repo (hardware
+only, no RL code). See CLAUDE.md for the rules of this project.

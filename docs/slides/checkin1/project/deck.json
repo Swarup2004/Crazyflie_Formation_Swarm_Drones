@@ -1,0 +1,18 @@
+{
+  "v": 4,
+  "createdOnFiles": {"v": 1, "at": "2026-10-31T20:10:00Z"},
+  "lists": "css",
+  "title": "Crazyformation Check-in 1: Software Complete",
+  "order": ["cover", "month", "arch", "loop", "shapes", "cbf", "compare", "roundabout", "safety", "tested", "next"],
+  "sections": {
+    "s1": {"description": "Where the project stands after the first week", "start": "cover"},
+    "s2": {"description": "How the ground station plans and flies formations", "start": "arch"},
+    "s3": {"description": "Collision avoidance and the safety layer", "start": "cbf"},
+    "s4": {"description": "How it was tested and what comes next", "start": "tested"}
+  },
+  "faces": {
+    "space-grotesk": {"family": "Space Grotesk", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&display=swap"},
+    "ibm-plex-sans": {"family": "IBM Plex Sans", "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap"}
+  },
+  "designSystems": []
+}

@@ -1,0 +1,23 @@
+<section id="compare" data-transition="fade" style="background:#F6F6F2;color:#2E3A44;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#B9481A">CBF vs baseline on hardware (R5)</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">Same show, five trials each way</h2>
+</div>
+<table style="font-size:28px;color:#2E3A44;background:#FDFDFB;border:1px solid #DEDDD6;border-radius:16px">
+<tr><th style="width:40%;text-align:left">Measure (mean over 5 trials)</th><th style="width:30%;text-align:left">CBF on</th><th style="width:30%;text-align:left">CBF off (baseline)</th></tr>
+<tr><td>Transitions completed</td><td>[__] of [__]</td><td>[__] of [__]</td></tr>
+<tr><td>Closest pair (ellipsoid distance)</td><td>[__]</td><td>[__]</td></tr>
+<tr><td>Mean time to all within 10 cm</td><td>[__] s</td><td>[__] s</td></tr>
+<tr><td>Worst arrival spread</td><td>[__] s</td><td>[__] s</td></tr>
+<tr><td>Cycles with the CBF active</td><td>[__] %</td><td>not used</td></tr>
+</table>
+<div style="display:flex;gap:24px;align-items:center;background:#13202B;padding:40px;border-radius:16px">
+<x-icon name="Lock" style="color:#F08A5D;width:56px;height:56px"></x-icon>
+<p style="flex:1;font-size:32px;line-height:1.4;color:#F3F2EC">The crossing test is only shown in simulation: without the CBF it collides, so the software refuses it on real drones.</p>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between">
+<p style="font-size:24px;color:#6B7782">Crazyformation · Check-in 4 · run_show --real --sequence show [--no-cbf]</p>
+<p style="font-size:24px;color:#6B7782">4</p>
+</div>
+<aside>In simulation the CBF never had to act in the normal show, because the assignment already keeps paths apart; then the two columns are nearly the same and that is a result in itself: the filter costs nothing when it is not needed. Fill in with analyze_run --compare on the ten summaries. For the case where it matters, refer back to the simulated crossing test from check-in 1.</aside>
+</section>

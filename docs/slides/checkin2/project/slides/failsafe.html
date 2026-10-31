@@ -1,0 +1,21 @@
+<section id="failsafe" data-transition="fade" style="background:#F6F6F2;color:#2E3A44;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#B9481A">Failsafes on the real radio (FR6)</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">[__] of [__] faults caught, land all sent in [__] ms</h2>
+</div>
+<table style="font-size:28px;color:#2E3A44;background:#FDFDFB;border:1px solid #DEDDD6;border-radius:16px">
+<tr><th style="width:34%;text-align:left">Fault</th><th style="width:22%;text-align:left">Detected as</th><th style="width:22%;text-align:left">Detected after</th><th style="width:22%;text-align:left">Land all sent after</th></tr>
+<tr><td>Injected link loss</td><td>[__]</td><td>[__] s</td><td>[__] ms</td></tr>
+<tr><td>Drone switched off (real loss)</td><td>[__]</td><td>[__] s</td><td>[__] ms</td></tr>
+<tr><td>Injected low battery</td><td>[__]</td><td>[__] s</td><td>[__] ms</td></tr>
+<tr><td>Injected flyaway</td><td>[__]</td><td>[__] s</td><td>[__] ms</td></tr>
+<tr><td>Drone carried out of the fence</td><td>[__]</td><td>[__] s</td><td>[__] ms</td></tr>
+<tr><td>Drone carried next to another</td><td>[__]</td><td>[__] s</td><td>[__] ms</td></tr>
+<tr><td>SPACE key, then K key</td><td>[__]</td><td>[__] s</td><td>[__] ms</td></tr>
+</table>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between">
+<p style="font-size:24px;color:#6B7782">Crazyformation · Check-in 2 · run_show --ground --inject …</p>
+<p style="font-size:24px;color:#6B7782">7</p>
+</div>
+<aside>Each row is one ground run; the times come from the events file of that run: the safety event’s time for detection, and the land_all event’s response_ms. The two carried tests are done by lifting a drone by hand while the ground run is going. In simulation every fault was caught and land all was sent in the same 50 ms cycle; this slide checks that the real radio behaves the same.</aside>
+</section>

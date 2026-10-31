@@ -1,0 +1,25 @@
+<section id="downwash" data-transition="fade" style="background:#F6F6F2;color:#2E3A44;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#B9481A">Downwash test (M1, R5)</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">The vertical keep-out is now R_Z = [__] m</h2>
+</div>
+<div style="display:flex;gap:48px;align-items:center">
+<img src="/_blob/d0a510d04453e748512805233d5bfb14" alt="Simulated downwash test: the lower drone’s maximum height error grows from 1.5 cm at a 0.9 m gap to 5.3 cm at 0.35 m" style="width:880px;height:495px;object-fit:contain;background:#FCFCFB;border-radius:16px">
+<div style="flex:1;display:flex;flex-direction:column;gap:24px">
+<table style="font-size:26px;color:#2E3A44;background:#FDFDFB;border:1px solid #DEDDD6;border-radius:16px">
+<tr><th style="width:30%;text-align:left">Gap</th><th style="width:35%;text-align:left">Max z error, real</th><th style="width:35%;text-align:left">Simulated</th></tr>
+<tr><td>0.90 m</td><td>[__] cm</td><td>1.5 cm</td></tr>
+<tr><td>0.70 m</td><td>[__] cm</td><td>1.5 cm</td></tr>
+<tr><td>0.55 m</td><td>[__] cm</td><td>2.1 cm</td></tr>
+<tr><td>0.45 m</td><td>[__] cm</td><td>3.4 cm</td></tr>
+<tr><td>0.35 m</td><td>[__] cm</td><td>5.3 cm</td></tr>
+</table>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">Rule: the smallest gap whose error stays under 5 cm, plus 5 cm margin</p>
+</div>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between">
+<p style="font-size:24px;color:#6B7782">Crazyformation · Check-in 3 · downwash_test --real --only cf1 cf2</p>
+<p style="font-size:24px;color:#6B7782">5</p>
+</div>
+<aside>The upper drone flies in over the lower one at each gap, holds for 4 seconds and flies out. The plot is the simulator, whose downwash model is invented, so it only shows that the method works; the real column is what decides R_Z. The client started with R_Z = 0.30 m; update it in config/arena.py and rerun the tests before the four-drone week.</aside>
+</section>

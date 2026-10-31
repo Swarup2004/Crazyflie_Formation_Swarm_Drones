@@ -1,0 +1,19 @@
+<section id="radio" data-transition="fade" style="background:#F6F6F2;color:#2E3A44;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#B9481A">One radio, one channel (FR2, R2)</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">With 4 drones each still gets [__] Hz</h2>
+</div>
+<table style="font-size:28px;color:#2E3A44;background:#FDFDFB;border:1px solid #DEDDD6;border-radius:16px">
+<tr><th style="width:20%;text-align:left">Drones on the radio</th><th style="width:20%;text-align:left">Rate per drone</th><th style="width:20%;text-align:left">Worst packet loss</th><th style="width:20%;text-align:left">Worst ping (95th pct)</th><th style="width:20%;text-align:left">Link quality</th></tr>
+<tr><td>1</td><td>[__] Hz</td><td>[__] %</td><td>[__] ms</td><td>[__] %</td></tr>
+<tr><td>2</td><td>[__] Hz</td><td>[__] %</td><td>[__] ms</td><td>[__] %</td></tr>
+<tr><td>3</td><td>[__] Hz</td><td>[__] %</td><td>[__] ms</td><td>[__] %</td></tr>
+<tr style="background:#E9EFF6"><td>4</td><td>[__] Hz</td><td>[__] %</td><td>[__] ms</td><td>[__] %</td></tr>
+</table>
+<p style="font-size:32px;line-height:1.4;color:#4A5661">Target: at least 20 Hz per drone with 4 drones. Each drone streamed its state every 50 ms for 60 s per row.</p>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between">
+<p style="font-size:24px;color:#6B7782">Crazyformation · Check-in 2 · bench_link_test --sweep --seconds 60</p>
+<p style="font-size:24px;color:#6B7782">5</p>
+</div>
+<aside>Fill in from logs/*_bench_sweep.csv. Loss is counted from gaps in the drones’ own time stamps. If the 4-drone rate is under 20 Hz, the fallback is to stream every 100 ms and slow the moves down; say which was chosen.</aside>
+</section>

@@ -1,0 +1,25 @@
+<section id="compare" data-transition="fade" style="background:#F6F6F2;color:#2E3A44;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#B9481A">Crossing stress test: CBF vs baseline</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">Without the CBF the drones meet; with it, they swirl</h2>
+</div>
+<div style="display:flex;gap:32px;align-items:center">
+<img src="/_blob/2f3b5147aa81cc667d2476af5084e2ac" alt="Smallest ellipsoidal distance between any two drones over time: with the CBF it dips to about 2 and recovers; without it, it falls to 0.33, below the boundary of 1" style="width:820px;height:392px;object-fit:contain;background:#FCFCFB;border-radius:16px">
+<img src="/_blob/5affc0f53d9a5d8d720b1e4bb72b53ab" alt="Top and side view of the crossing test with the CBF: the four paths bend around the centre instead of meeting there" style="width:812px;height:392px;object-fit:contain;background:#FCFCFB;border-radius:16px">
+</div>
+<div style="display:flex;gap:24px">
+<div style="flex:1;display:flex;gap:24px;align-items:baseline">
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">1.99</p>
+<p style="flex:1;font-size:24px;line-height:1.4;color:#4A5661">closest pair with the CBF: safe, every crossing completed</p>
+</div>
+<div style="flex:1;display:flex;gap:24px;align-items:baseline">
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#B9481A">0.33</p>
+<p style="flex:1;font-size:24px;line-height:1.4;color:#4A5661">without it: a collision, though the monitor fired at 0.93</p>
+</div>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between">
+<p style="font-size:24px;color:#6B7782">Crazyformation · Final · simulation, true positions; 1 = keep-out boundary</p>
+<p style="font-size:24px;color:#6B7782">6</p>
+</div>
+<aside>The crossing test turns the assignment off and sends every drone through the centre at the same height, the worst case for collisions. The baseline is caught by the safety monitor at 0.93, but at about 1 m per second of closing speed a 15 cm keep-out leaves 0.15 s, too little to stop. Because this ends in a collision, it is only run in simulation; on real drones the software refuses the crossing without the CBF. On hardware the comparison uses the normal shape show, results on the next slides.</aside>
+</section>

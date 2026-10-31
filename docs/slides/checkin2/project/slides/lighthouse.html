@@ -1,0 +1,30 @@
+<section id="lighthouse" data-transition="fade" style="background:#F6F6F2;color:#2E3A44;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#B9481A">Localization accuracy (R1)</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">Error at 9 measured floor points: [__] cm</h2>
+</div>
+<div style="display:flex;gap:48px">
+<table style="flex:1;font-size:28px;color:#2E3A44;background:#FDFDFB;border:1px solid #DEDDD6;border-radius:16px">
+<tr><th style="width:16%;text-align:left">Drone</th><th style="width:28%;text-align:left">Base stations used</th><th style="width:28%;text-align:left">Mean error</th><th style="width:28%;text-align:left">Max error</th></tr>
+<tr><td>cf1</td><td>[__] of 4</td><td>[__] cm</td><td>[__] cm</td></tr>
+<tr><td>cf2</td><td>[__] of 4</td><td>[__] cm</td><td>[__] cm</td></tr>
+<tr><td>cf3</td><td>[__] of 4</td><td>[__] cm</td><td>[__] cm</td></tr>
+<tr><td>cf4</td><td>[__] of 4</td><td>[__] cm</td><td>[__] cm</td></tr>
+</table>
+<div style="width:560px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px;background:#FDFDFB;padding:32px;border-radius:16px;border:1px solid #DEDDD6">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">How</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">Geometry of the 4 base stations written to all drones, then each drone placed on a 3 x 3 grid of taped points, 50 cm apart</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;background:#FDFDFB;padding:32px;border-radius:16px;border:1px solid #DEDDD6">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">Command</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">lh_set_geometry, then lh_calibrate verify</p>
+</div>
+</div>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between">
+<p style="font-size:24px;color:#6B7782">Crazyformation · Check-in 2 · real drones, on the ground</p>
+<p style="font-size:24px;color:#6B7782">3</p>
+</div>
+<aside>Fill in from logs/*_lh_verify.csv, one file per drone. Error is the horizontal distance between the measured point and the drone’s estimate after the estimate settles. Mention the height error too if it is large.</aside>
+</section>
