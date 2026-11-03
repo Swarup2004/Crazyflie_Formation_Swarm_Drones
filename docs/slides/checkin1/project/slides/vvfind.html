@@ -1,0 +1,41 @@
+<section id="vvfind" data-transition="fade" style="background:#F6F6F2;color:#2E3A44;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#B9481A">Robustness sweep: 120 simulated runs</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">Safe in every run, two limits found</h2>
+</div>
+<div style="display:flex;gap:24px">
+<div style="flex:1;display:flex;flex-direction:column;gap:4px;background:#FDFDFB;padding:32px;border-radius:16px;border:1px solid #DEDDD6">
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">80/80</p>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">shows completed with no collision, under 1 % and 5 % packet loss and 5 mm and 15 mm noise</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:4px;background:#FDFDFB;padding:32px;border-radius:16px;border:1px solid #DEDDD6">
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">40/40</p>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">injected faults caught by the right check, land all in the same cycle</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:4px;background:#FDFDFB;padding:32px;border-radius:16px;border:1px solid #DEDDD6">
+<p style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">10 ms</p>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">worst CBF solve time; the cycle is 50 ms</p>
+</div>
+</div>
+<div style="display:flex;gap:24px">
+<div style="flex:1;display:flex;gap:24px;background:#FDFDFB;padding:32px;border-radius:16px;border:2px solid #B9481A">
+<x-icon name="Warning" style="color:#B9481A;width:48px;height:48px"></x-icon>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">F1: arrival spread at the limit</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">0.50 s nominal, 0.70 s with 15 mm noise (FR5: 0.5 s). Action: measure real noise in week 2; if needed, confirm arrival over 3 samples.</p>
+</div>
+</div>
+<div style="flex:1;display:flex;gap:24px;background:#FDFDFB;padding:32px;border-radius:16px;border:2px solid #B9481A">
+<x-icon name="Warning" style="color:#B9481A;width:48px;height:48px"></x-icon>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">F2: state age with lossy radio</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">90 ms at 5 % packet loss (FR3: 50 ms). Action: measure real loss in week 2; if above 2 %, stream at 40 Hz.</p>
+</div>
+</div>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between">
+<p style="font-size:24px;color:#6B7782">Crazyformation · simulation, 20 seeds per condition, 10 per fault type</p>
+<p style="font-size:24px;color:#6B7782">12</p>
+</div>
+<aside>The point of quantified tests is that they can fail, and two did, or came close, under disturbance. Both depend on numbers we can only measure on the real hardware next week: the Lighthouse noise and the radio packet loss. Each has a ready action. A third finding from earlier testing is already fixed: a drone that ignores its setpoints could not be seen by the CBF, so a tracking check was added, and it now catches flyaways in 10 of 10 runs.</aside>
+</section>
