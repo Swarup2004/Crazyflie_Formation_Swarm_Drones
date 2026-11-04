@@ -16,6 +16,7 @@ Every control cycle (CONTROL_PERIOD):
   6. log one row per drone
 """
 import math
+import threading
 from dataclasses import dataclass
 
 import numpy as np
@@ -132,6 +133,7 @@ class Mission:
         self.names = []
         self.refs = None
         self.sp_sent = None            # last setpoints streamed (for the tracking check)
+        self.interrupt = threading.Event()   # set: end the current step now (interactive commands)
         self.now_phase, self.now_step, self.now_goals = 'connect', '', None   # read by the 3D viewer
         self.flying = False
         self.landing = False
@@ -313,6 +315,8 @@ class Mission:
         min_m = float('inf')
         t0 = self.now()
         while True:
+            if self.interrupt.is_set():           # a new command: re-plan from where the references are
+                break
             t = self.now() - t0
             pd, vd = move.at(t)
             meas = self.tick('move', step.name, pd, vd, goals)
@@ -334,7 +338,7 @@ class Mission:
 
         # hold: formation accuracy (RMS of |p_i - slot_i|) over the hold
         sq, th0 = [], self.now()
-        while self.now() - th0 < step.hold:
+        while self.now() - th0 < step.hold and not self.interrupt.is_set():
             th = self.now() - th0
             if step.shape is not None and step.shape.dynamic:
                 pd = step.shape.positions(th)[order]
@@ -376,7 +380,9 @@ class Mission:
                     d = float(np.linalg.norm(starts[i, :2] - starts[j, :2]))
                     if d < arena.MIN_START_SPACING:
                         raise Abort(f'{self.names[i]} and {self.names[j]} start only {d:.2f} m apart')
-            validate_steps(steps, len(self.names))
+            scripted = isinstance(steps, (list, tuple))   # a generator = commands arriving live
+            if scripted:
+                validate_steps(steps, len(self.names))
 
             self.state = StateServer(self.names, self.b.now)
             self.t_run0 = self.now()
@@ -394,7 +400,7 @@ class Mission:
             if silent:
                 raise Abort(f'no telemetry from {silent}')
             self._event('start', names=self.names, use_cbf=self.use_cbf, real=self.b.is_real,
-                        steps=[s.name for s in steps])
+                        steps=[s.name for s in steps] if scripted else 'live commands')
 
             if self.b.is_real and not self.ground and (self.confirm is None or not self.confirm(self.names)):
                 raise Abort('operator did not confirm the flight')

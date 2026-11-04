@@ -1,4 +1,5 @@
-"""3D viewer tests (headless): the scene draws live and replayed frames.
+"""3D console tests (headless): replay drawing, and the live controls driven the
+way a person would click them.
 
     python -m unittest discover -s tests
 """
@@ -20,33 +21,78 @@ from sim.sim_swarm import SimSwarm  # noqa: E402
 cf_common.LOGS_DIR = tempfile.mkdtemp(prefix='crazyformation_test_logs_')
 
 
-class TestView3D(unittest.TestCase):
-    def test_replay_frames_draw(self):
+def args(**kw):
+    base = dict(drones=4, seed=1, speed=1.0, inject=[], sequence=None, no_cbf=False, hold=None, save=None)
+    base.update(kw)
+    return types.SimpleNamespace(**base)
+
+
+def run_until(console, cond, timeout=30):
+    end = time.monotonic() + timeout
+    while not cond() and time.monotonic() < end:
+        console.tick(0)
+        time.sleep(0.02)
+    return cond()
+
+
+class TestReplay(unittest.TestCase):
+    def test_replay_plays_to_the_end(self):
         sim = SimSwarm(names=['cf1', 'cf2'])
         m = Mission(sim, ['cf1', 'cf2'], tag='test_view', out=lambda *a: None)
         with contextlib.redirect_stdout(io.StringIO()):
             s = m.run(build_sequence('show', 2, 1.0))
-        src = view3d.ReplaySource(s['files']['csv'][:-4] + '_summary.json')
         fig = plt.figure()
-        scene = view3d.Scene(fig, src.names, src.title)
-        for k in (0, src.n // 2, src.n - 1):
-            scene.update(src.frame(k))
-        self.assertIn('Outcome: completed', scene.info.get_text())
+        c = view3d.Console(fig, args(speed=8.0), replay=view3d.load_replay(s['files']['csv'][:-4] + '_summary.json'))
+        for _ in range(len(c.frames)):
+            c.tick(0)
+        self.assertEqual(c.k, len(c.frames) - 1)
+        self.assertIn('Outcome: completed', c.scene.info.get_text())
+        c.on_slider(0.5)                                   # scrub back to the middle
+        c.tick(0)
+        self.assertEqual(c.k, round(0.5 * (len(c.frames) - 1)))
         plt.close(fig)
 
-    def test_live_source_runs_mission(self):
-        args = types.SimpleNamespace(drones=1, seed=1, speed=40.0, inject=[], sequence='hover', no_cbf=False, hold=1.0)
+
+class TestLiveControls(unittest.TestCase):
+    def test_manual_flight_with_buttons(self):
+        fig = plt.figure()
         with contextlib.redirect_stdout(io.StringIO()):
-            src = view3d.LiveSource(args)
-            fig = plt.figure()
-            scene = view3d.Scene(fig, src.names, src.title)
-            src.start()
-            deadline = time.monotonic() + 20
-            while src.summary is None and time.monotonic() < deadline:
-                time.sleep(0.05)
-                scene.update(src.frame())
-        self.assertEqual(src.summary['outcome'], 'completed')
-        self.assertEqual(src.frame()['fix']['cf1'], 'good')
+            c = view3d.Console(fig, args(), live=view3d.LiveSource(args()))
+            c.live.sim.speed = 40.0
+            c.on_start(None)                                   # Take off
+            self.assertTrue(run_until(c, lambda: c.live.mission.now_step == 'hover'))
+            c.on_command('square')
+            self.assertTrue(run_until(c, lambda: c.live.mission.now_step == 'square'
+                                      and c.live.mission.now_phase == 'hold'))
+            c.on_play(None)                                    # pause: the clock stops
+            t0 = c.live.sim.t
+            time.sleep(0.2)
+            self.assertEqual(c.live.sim.t, t0)
+            c.on_slider(0.2)                                   # look back while paused
+            c.tick(0)
+            self.assertLess(c.frames[c.k]['t'], t0)
+            c.on_play(None)                                    # resume: back to live
+            c.on_command('tetrahedron')
+            self.assertTrue(run_until(c, lambda: c.live.mission.now_step == 'tetrahedron'
+                                      and c.live.mission.now_phase == 'hold'))
+            c.on_command('land')
+            self.assertTrue(run_until(c, lambda: c.live.summary is not None))
+        self.assertEqual(c.live.summary['outcome'], 'completed')
+        done = [s['step'] for s in c.live.summary['steps']]
+        self.assertEqual(done, ['hover', 'square', 'tetrahedron'])
+        self.assertGreaterEqual(c.live.sim.min_true_metric, 1.0)
+        plt.close(fig)
+
+    def test_fault_button_lands_everyone(self):
+        fig = plt.figure()
+        with contextlib.redirect_stdout(io.StringIO()):
+            c = view3d.Console(fig, args(), live=view3d.LiveSource(args()))
+            c.live.sim.speed = 40.0
+            c.on_start(None)
+            self.assertTrue(run_until(c, lambda: c.live.mission.now_step == 'hover'))
+            c.on_fault('lighthouse')
+            self.assertTrue(run_until(c, lambda: c.live.summary is not None))
+        self.assertIn('Lighthouse', c.live.summary['outcome'])
         plt.close(fig)
 
 

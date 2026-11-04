@@ -87,6 +87,8 @@ class SimSwarm(SwarmBackend):
                  lighthouse=True):
         self.rng = np.random.default_rng(seed)
         self.realtime = realtime
+        self.paused = False           # real-time mode only: freeze the clock (3D viewer pause)
+        self.speed = 1.0              # real-time mode only: simulated seconds per wall second
         self.noise = noise
         self.packet_loss = packet_loss
         self.t = 0.0
@@ -111,12 +113,15 @@ class SimSwarm(SwarmBackend):
 
     def wait(self, seconds):
         end = self.t + max(0.0, seconds)
-        wall0 = time.monotonic()
-        sim0 = self.t
+        wall0, sim0, speed = time.monotonic(), self.t, self.speed
         while self.t < end - 1e-9:
+            if self.realtime and (self.paused or self.speed != speed):
+                while self.paused:              # the whole simulation (and the mission) stops
+                    time.sleep(0.02)
+                wall0, sim0, speed = time.monotonic(), self.t, self.speed
             self._step(min(PHYS_DT, end - self.t))
             if self.realtime:
-                lag = (self.t - sim0) - (time.monotonic() - wall0)
+                lag = (self.t - sim0) / speed - (time.monotonic() - wall0)
                 if lag > 0:
                     time.sleep(lag)
 

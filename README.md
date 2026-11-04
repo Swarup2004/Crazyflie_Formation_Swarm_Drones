@@ -30,7 +30,7 @@ python -m scripts.make_figures                   # rebuild docs/figures
 ## 3D view
 
 ```bash
-python -m scripts.view3d --sim                                   # live simulation in a 3D window
+python -m scripts.view3d --sim                                   # fly it yourself: Take off, pick shapes, Land
 python -m scripts.view3d --sim --sequence cross --no-cbf         # see why the CBF is needed
 python -m scripts.view3d --sim --inject lighthouse:cf2@20        # failure injection
 python -m scripts.view3d --replay logs/<run>_summary.json        # replay any logged run
@@ -39,7 +39,10 @@ python -m scripts.view3d --replay logs/<run>_summary.json --save show_3d.gif
 
 Shows the 6 x 6 x 6 m cage, the geofence, the 4 base stations with their fields of
 view, drones with trails, setpoints (x) and slots (rings), the Lighthouse fix of
-every drone and the closest pair over time. `run_show --sim --view` does the same.
+every drone and the closest pair over time. Controls: Play/Pause (freezes the
+simulation clock), a timeline to look back, speed 0.5x to 4x, Take off / Reset, shape
+buttons and Land, a CBF on/off switch, and fault buttons for a chosen drone. With
+`--sequence show` (or `run_show --sim --view`) the run is scripted instead.
 
 ## Test ladder and the script for each step
 
