@@ -132,6 +132,7 @@ class Mission:
         self.names = []
         self.refs = None
         self.sp_sent = None            # last setpoints streamed (for the tracking check)
+        self.now_phase, self.now_step, self.now_goals = 'connect', '', None   # read by the 3D viewer
         self.flying = False
         self.landing = False
         self.t_run0 = 0.0
@@ -176,6 +177,7 @@ class Mission:
     def tick(self, phase, step, pd=None, vd=None, goals=None, stream=True):
         """One cycle. Returns the measured positions. Raises Abort after a safety stop."""
         t_cycle = self.now()
+        self.now_phase, self.now_step, self.now_goals = phase, step, goals
         snap = self.state.snapshot()
         now = self.now()
         ages = [snap[n].age(now) for n in self.names]
@@ -247,6 +249,7 @@ class Mission:
         if self.landing:
             return
         self.landing = True
+        self.now_phase, self.now_step, self.now_goals = 'land', reason, None
         snap = self.state.snapshot()
         top = max((snap[n].pos[2] for n in self.names if snap[n].pos is not None), default=1.0)
         duration = max(2.0, top / arena.LAND_SPEED)

@@ -60,7 +60,8 @@ def replay_data(s, label, stride=2):
         by_t.setdefault(r['t'], {})[r['drone']] = r
     times = sorted(by_t, key=float)[::stride]
     e = np.array([arena.R_XY, arena.R_XY, arena.R_Z])
-    frames = {'t': [], 'step': [], 'phase': [], 'min': [], 'pos': {n: [] for n in names}, 'goal': {n: [] for n in names}}
+    frames = {'t': [], 'step': [], 'phase': [], 'min': [], 'pos': {n: [] for n in names}, 'goal': {n: [] for n in names},
+              'nbs': {n: [] for n in names}}
     for t in times:
         f = by_t[t]
         if len(f) < len(names):
@@ -73,6 +74,7 @@ def replay_data(s, label, stride=2):
             g = [r['goal_x'], r['goal_y'], r['goal_z']]
             frames['goal'][n].append([round(float(v), 3) for v in g] if g[0] else None)
             frames['pos'][n].append(p[n])
+            frames['nbs'][n].append(int(r['n_bs']) if r.get('n_bs') else None)
         air = [n for n in names if p[n][2] > 0.1]
         m = min((float(np.linalg.norm((np.array(p[a]) - np.array(p[b])) / e))
                  for i, a in enumerate(air) for b in air[i + 1:]), default=None)
