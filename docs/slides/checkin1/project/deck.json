@@ -3,7 +3,7 @@
   "createdOnFiles": {"v": 1, "at": "2026-10-31T20:10:00Z"},
   "lists": "css",
   "title": "Crazyformation Check-in 1: Software Complete",
-  "order": ["cover", "month", "arch", "loop", "shapes", "cbf", "compare", "roundabout", "safety", "tested", "vv", "vvfind", "next"],
+  "order": ["cover", "month", "arch", "loop", "shapes", "cbf", "compare", "roundabout", "safety", "tested", "vmodel", "simref", "simdemo", "vv", "vvfind", "next"],
   "sections": {
     "s1": {"description": "Where the project stands after the first week", "start": "cover"},
     "s2": {"description": "How the ground station plans and flies formations", "start": "arch"},

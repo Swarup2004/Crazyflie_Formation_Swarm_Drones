@@ -1,0 +1,290 @@
+<title>Crazyformation Sim Replay</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: instrument-console page. Header, scenario switch, flight view(s) beside the closest-pair chart, then the V&V reference table. */
+:root {
+  --bg: #f3f5f7; --panel: #ffffff; --ink: #14202b; --ink-2: #4a5866; --muted: #7a8794; --line: #d9dfe5;
+  --accent: #1f6fb2; --warn: #b9481a; --ok: #2c7a4b; --grid: #e7ebef; --keepout: rgba(31,111,178,0.10);
+  --d1: #2a78d6; --d2: #eb6834; --d3: #1baf7a; --d4: #c98a00;
+  --display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --body: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f161d; --panel: #16212b; --ink: #e8edf2; --ink-2: #b4c0cb; --muted: #8494a3; --line: #2a3845;
+  --accent: #5aa6e6; --warn: #f08a5d; --ok: #5cc28a; --grid: #213040; --keepout: rgba(90,166,230,0.14);
+  --d1: #3987e5; --d2: #f07a49; --d3: #29c08a; --d4: #e0a92a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f161d; --panel: #16212b; --ink: #e8edf2; --ink-2: #b4c0cb; --muted: #8494a3; --line: #2a3845;
+  --accent: #5aa6e6; --warn: #f08a5d; --ok: #5cc28a; --grid: #213040; --keepout: rgba(90,166,230,0.14);
+  --d1: #3987e5; --d2: #f07a49; --d3: #29c08a; --d4: #e0a92a; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 48px; display: flex; flex-direction: column; gap: 20px; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(26px, 4vw, 36px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+.sub { color: var(--ink-2); margin: 6px 0 0; max-width: 70ch; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab { font: 600 14px var(--body); border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.tab:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+.stage { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.view h2, .panel h2 { font-family: var(--display); font-size: 17px; font-weight: 700; margin: 0 0 4px; }
+.viewhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.badge { font: 500 12px var(--mono); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
+.badge.bad { color: var(--warn); border-color: var(--warn); }
+.badge.good { color: var(--ok); border-color: var(--ok); }
+canvas { display: block; width: 100%; height: auto; }
+.readout { font-family: var(--mono); font-size: 13px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.readout b { color: var(--ink); font-weight: 500; }
+.readout .bad { color: var(--warn); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.controls button { font: 600 14px var(--body); background: var(--ink); color: var(--bg); border: 0; border-radius: 8px; padding: 8px 16px; cursor: pointer; min-width: 84px; }
+.controls input[type=range] { flex: 1 1 240px; accent-color: var(--accent); }
+.controls select { font: 14px var(--body); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+.time { font-family: var(--mono); font-variant-numeric: tabular-nums; min-width: 92px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font: 600 12px var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+td.yes { color: var(--ok); font-weight: 600; } td.no { color: var(--warn); font-weight: 600; }
+.split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+.events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.events li { display: flex; gap: 10px; } .events .t { font-family: var(--mono); color: var(--muted); min-width: 54px; }
+.events li.safety { color: var(--warn); }
+select#refScenario { margin-left: 8px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">RIS-VII · Crazyformation · simulation reference</p>
+      <h1>Four Crazyflies in simulation</h1>
+      <p class="sub">Logged simulator runs played back from the same ground-station code that flies the real drones. True positions, 10 frames per second. Closest pair is the ellipsoidal distance between the two nearest drones: below 1 means inside the keep-out.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Scenario">
+      <button class="tab" role="tab" id="tab-show" data-s="show">Shape show</button>
+      <button class="tab" role="tab" id="tab-cross" data-s="cross">Crossing: CBF off vs on</button>
+      <button class="tab" role="tab" id="tab-fault" data-s="fault">Flyaway fault</button>
+    </div>
+  </header>
+
+  <div class="panel">
+    <div class="controls">
+      <button id="play" type="button">Play</button>
+      <span class="time" id="time">0.0 s</span>
+      <input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Time">
+      <label for="speed">Speed</label>
+      <select id="speed"><option value="1">1x</option><option value="2" selected>2x</option><option value="4">4x</option><option value="8">8x</option></select>
+    </div>
+    <div class="legend" id="legend" style="margin-top:10px"></div>
+  </div>
+
+  <div class="stage" id="stage"></div>
+
+  <div class="split">
+    <div class="panel">
+      <h2>Closest pair over time</h2>
+      <canvas id="chart" width="800" height="240" aria-label="Smallest ellipsoidal distance between any two drones over time"></canvas>
+      <p class="note">Dotted line at 1 is the keep-out boundary. The vertical line is the playback time.</p>
+    </div>
+    <div class="panel">
+      <h2>Events</h2>
+      <ul class="events" id="events"></ul>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="viewhead"><h2>Simulation reference: expected value of every V&amp;V metric</h2>
+      <label>Scenario <select id="refScenario"></select></label></div>
+    <p class="note" id="refNote"></p>
+    <div class="tablewrap"><table id="refTable"></table></div>
+    <h2 style="margin-top:18px">Failure injection</h2>
+    <div class="tablewrap"><table id="faultTable"></table></div>
+  </div>
+</div>
+
+<script id="replay-data" type="application/json">__REPLAY__</script>
+<script id="ref-data" type="application/json">__REFERENCE__</script>
+<script>
+(() => {
+  const REPLAY = JSON.parse(document.getElementById('replay-data').textContent);
+  const REF = JSON.parse(document.getElementById('ref-data').textContent);
+  const RXY = REF.config.R_XY;
+  const SCEN = {
+    show: { runs: ['show_cbf'], titles: ['Full shape show, CBF on'], box: [-1.9, 1.9, -1.9, 1.9] },
+    cross: { runs: ['cross_base', 'cross_cbf'], titles: ['CBF off (baseline)', 'CBF on'], box: [-1.1, 1.1, -1.1, 1.1] },
+    fault: { runs: ['fault_flyaway'], titles: ['Flyaway on cf2 at 20 s, CBF on'], box: [-1.9, 2.4, -1.9, 1.9] },
+  };
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const DRONE_VARS = ['--d1', '--d2', '--d3', '--d4'];
+  let scen = 'show', t = 0, playing = false, last = null, views = [];
+
+  function tMax() { return Math.max(...SCEN[scen].runs.map(k => { const f = REPLAY[k].frames.t; return f[f.length - 1]; })); }
+  function frameAt(run, time) {
+    const ts = run.frames.t; let lo = 0, hi = ts.length - 1;
+    if (time >= ts[hi]) return hi;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ts[m] <= time) lo = m; else hi = m; }
+    return lo;
+  }
+
+  function build() {
+    const stage = document.getElementById('stage');
+    stage.innerHTML = '';
+    views = SCEN[scen].runs.map((k, i) => {
+      const run = REPLAY[k];
+      const el = document.createElement('div');
+      el.className = 'panel view';
+      const ok = run.outcome === 'completed';
+      el.innerHTML = `<div class="viewhead"><h2>${SCEN[scen].titles[i]}</h2><span class="badge ${ok ? 'good' : 'bad'}">${ok ? 'completed' : 'stopped by safety monitor'}</span></div>
+        <canvas width="640" height="560" aria-label="Top view of the drones"></canvas>
+        <div class="readout"></div>`;
+      stage.appendChild(el);
+      return { run, canvas: el.querySelector('canvas'), readout: el.querySelector('.readout') };
+    });
+    document.getElementById('legend').innerHTML = REPLAY[SCEN[scen].runs[0]].drones
+      .map((n, i) => `<span><i style="background:var(${DRONE_VARS[i]})"></i>${n}</span>`).join('') +
+      '<span><i style="background:transparent;border:1.5px solid var(--muted)"></i>slot (goal)</span>' +
+      '<span><i style="background:var(--keepout);border:1px solid var(--accent)"></i>0.15 m keep-out (top view)</span>';
+    const evs = REPLAY[SCEN[scen].runs[SCEN[scen].runs.length - 1]].events.concat(scen === 'cross' ? REPLAY.cross_base.events.map(e => ({ ...e, detail: '[CBF off] ' + e.detail })) : []);
+    evs.sort((a, b) => a.t - b.t);
+    document.getElementById('events').innerHTML = evs.filter(e => e.event !== 'step_done' || scen !== 'cross')
+      .map(e => `<li class="${e.event === 'safety' ? 'safety' : ''}"><span class="t">${e.t.toFixed(1)} s</span><span>${label(e)}</span></li>`).join('');
+    t = Math.min(t, tMax());
+    draw();
+  }
+  function label(e) {
+    if (e.event === 'step_done') return 'reached: ' + e.detail;
+    if (e.event === 'takeoff') return 'take off to 0.5 m';
+    if (e.event === 'land_all') return 'land all (' + e.detail + ')';
+    return e.detail;
+  }
+
+  function sizeCanvas(c, ratio) {
+    const dpr = window.devicePixelRatio || 1, w = c.clientWidth || 600;
+    const h = Math.round(w * ratio);
+    if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return [g, w, h];
+  }
+
+  function drawView(v) {
+    const [x0, x1, y0, y1] = SCEN[scen].box;
+    const [g, w, h] = sizeCanvas(v.canvas, (y1 - y0) / (x1 - x0));
+    const pad = 28, sx = (w - 2 * pad) / (x1 - x0), sy = (h - 2 * pad) / (y1 - y0);
+    const X = x => pad + (x - x0) * sx, Y = y => h - pad - (y - y0) * sy;
+    g.clearRect(0, 0, w, h);
+    g.strokeStyle = css('--grid'); g.lineWidth = 1; g.fillStyle = css('--muted'); g.font = '11px ' + css('--mono');
+    for (let gx = Math.ceil(x0 * 2) / 2; gx <= x1; gx += 0.5) { g.beginPath(); g.moveTo(X(gx), pad); g.lineTo(X(gx), h - pad); g.stroke(); if (Number.isInteger(gx)) g.fillText(gx + ' m', X(gx) - 10, h - 8); }
+    for (let gy = Math.ceil(y0 * 2) / 2; gy <= y1; gy += 0.5) { g.beginPath(); g.moveTo(pad, Y(gy)); g.lineTo(w - pad, Y(gy)); g.stroke(); }
+    const run = v.run, j = frameAt(run, t), f = run.frames;
+    run.drones.forEach((n, i) => {
+      const col = css(DRONE_VARS[i]);
+      const goal = f.goal[n][j];
+      if (goal) { g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.arc(X(goal[0]), Y(goal[1]), 8, 0, 7); g.stroke(); }
+      g.strokeStyle = col; g.globalAlpha = 0.45; g.lineWidth = 1.5; g.beginPath();
+      for (let k = Math.max(0, j - 60); k <= j; k++) { const p = f.pos[n][k]; k === Math.max(0, j - 60) ? g.moveTo(X(p[0]), Y(p[1])) : g.lineTo(X(p[0]), Y(p[1])); }
+      g.stroke(); g.globalAlpha = 1;
+      const p = f.pos[n][j];
+      g.fillStyle = css('--keepout'); g.strokeStyle = css('--accent'); g.lineWidth = 0.8;
+      g.beginPath(); g.ellipse(X(p[0]), Y(p[1]), RXY * sx, RXY * sy, 0, 0, 7); g.fill(); g.stroke();
+      g.fillStyle = col; g.beginPath(); g.arc(X(p[0]), Y(p[1]), 6, 0, 7); g.fill();
+      g.fillStyle = css('--ink-2'); g.font = '11px ' + css('--mono'); g.fillText(n + '  z ' + p[2].toFixed(2), X(p[0]) + 9, Y(p[1]) - 8);
+    });
+    const m = f.min[j];
+    const bad = m !== null && m < 1;
+    v.readout.innerHTML = `<span>t <b>${f.t[j].toFixed(1)} s</b></span><span>step <b>${f.step[j]}</b></span><span>phase <b>${f.phase[j]}</b></span>` +
+      `<span class="${bad ? 'bad' : ''}">closest pair <b>${m === null ? 'on ground' : m.toFixed(2)}</b>${bad ? ' inside keep-out' : ''}</span>`;
+  }
+
+  function drawChart() {
+    const c = document.getElementById('chart');
+    const [g, w, h] = sizeCanvas(c, 0.3);
+    const pad = { l: 40, r: 12, t: 10, b: 24 }, T = tMax(), Ymax = 6;
+    const X = x => pad.l + x / T * (w - pad.l - pad.r), Y = y => h - pad.b - Math.min(y, Ymax) / Ymax * (h - pad.t - pad.b);
+    g.clearRect(0, 0, w, h);
+    g.font = '11px ' + css('--mono'); g.fillStyle = css('--muted'); g.strokeStyle = css('--grid'); g.lineWidth = 1;
+    [0, 1, 2, 4, 6].forEach(v => { g.beginPath(); g.moveTo(pad.l, Y(v)); g.lineTo(w - pad.r, Y(v)); g.stroke(); g.fillText(v + (v === 6 ? '+' : ''), 8, Y(v) + 4); });
+    for (let s = 0; s <= T; s += 10) g.fillText(s + ' s', X(s) - 8, h - 6);
+    g.setLineDash([3, 3]); g.strokeStyle = css('--ink-2'); g.beginPath(); g.moveTo(pad.l, Y(1)); g.lineTo(w - pad.r, Y(1)); g.stroke(); g.setLineDash([]);
+    const series = SCEN[scen].runs.map((k, i) => [REPLAY[k], scen === 'cross' ? (i === 0 ? css('--warn') : css('--accent')) : css('--accent')]);
+    series.forEach(([run, col]) => {
+      g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); let on = false;
+      run.frames.t.forEach((tt, k) => { const m = run.frames.min[k]; if (m === null) { on = false; return; } if (!on) { g.moveTo(X(tt), Y(m)); on = true; } else g.lineTo(X(tt), Y(m)); });
+      g.stroke();
+    });
+    if (scen === 'cross') { g.fillStyle = css('--warn'); g.fillText('CBF off', w - pad.r - 130, pad.t + 12); g.fillStyle = css('--accent'); g.fillText('CBF on', w - pad.r - 60, pad.t + 12); }
+    g.strokeStyle = css('--ink'); g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(t), pad.t); g.lineTo(X(t), h - pad.b); g.stroke();
+  }
+
+  function draw() {
+    views.forEach(drawView); drawChart();
+    document.getElementById('time').textContent = t.toFixed(1) + ' s';
+    document.getElementById('scrub').value = Math.round(t / tMax() * 1000);
+  }
+  function tick(now) {
+    if (!playing) return;
+    if (last !== null) t += (now - last) / 1000 * Number(document.getElementById('speed').value);
+    last = now;
+    if (t >= tMax()) { t = tMax(); setPlaying(false); }
+    draw();
+    requestAnimationFrame(tick);
+  }
+  function setPlaying(p) {
+    playing = p; last = null;
+    document.getElementById('play').textContent = p ? 'Pause' : 'Play';
+    if (p) { if (t >= tMax()) t = 0; requestAnimationFrame(tick); }
+  }
+  function select(s) {
+    scen = s; t = 0; setPlaying(false);
+    document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.s === s)));
+    build();
+  }
+
+  // Reference table
+  const LABELS = REF.metric_labels;
+  function refTable() {
+    const key = document.getElementById('refScenario').value, sc = REF.scenarios[key];
+    document.getElementById('refNote').textContent = `${sc.completed} of ${sc.runs} runs completed (${REF.seeds} random seeds; hover uses 5). Pass is judged on the worst run.`;
+    const rows = Object.entries(sc.metrics).filter(([, s]) => s).map(([id, s]) => {
+      const [lab, unit, target, better] = LABELS[id];
+      const ok = target === null ? null : (better === 'low' ? s.worst <= target : s.worst >= target);
+      const f = x => Math.abs(x) >= 100 ? x.toFixed(0) : Math.abs(x) >= 10 ? x.toFixed(1) : x.toFixed(2);
+      return `<tr><td>${id.split('_')[0]}</td><td>${lab}</td><td class="num">${target === null ? '--' : (better === 'low' ? '≤ ' : '≥ ') + f(target) + ' ' + unit}</td>
+        <td class="num">${f(s.mean)}</td><td class="num">${f(s.std)}</td><td class="num">${f(s.worst)} ${unit}</td>
+        <td class="${ok === null ? '' : ok ? 'yes' : 'no'}">${ok === null ? '--' : ok ? 'yes' : 'no'}</td></tr>`;
+    }).join('');
+    document.getElementById('refTable').innerHTML = '<tr><th>Test</th><th>Metric</th><th>Target</th><th>Mean</th><th>Std</th><th>Worst</th><th>Meets</th></tr>' + rows;
+  }
+  function faultTable() {
+    const rows = Object.entries(REF.faults).map(([k, fd]) => {
+      const d = fd.metrics['V6.3_detect'], l = fd.metrics['V6.4_land_ms'];
+      return `<tr><td>${k}</td><td class="num">${fd.detected} of ${fd.runs}</td><td>${fd.detected_as.join(', ')}</td>
+        <td class="num">${d ? d.worst.toFixed(2) : '--'} s</td><td class="num">${l ? l.worst.toFixed(0) : '--'} ms</td><td class="num">${fd.min_true.toFixed(2)}</td></tr>`;
+    }).join('');
+    document.getElementById('faultTable').innerHTML = '<tr><th>Fault on cf2</th><th>Detected</th><th>Detected as</th><th>Detection delay, worst</th><th>Land-all sent, worst</th><th>Closest pair</th></tr>' + rows;
+  }
+
+  const sel = document.getElementById('refScenario');
+  Object.entries(REF.scenarios).forEach(([k, sc]) => { const o = document.createElement('option'); o.value = k; o.textContent = sc.label; sel.appendChild(o); });
+  sel.value = 'show_cbf'; sel.addEventListener('change', refTable);
+  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => select(b.dataset.s)));
+  document.getElementById('play').addEventListener('click', () => setPlaying(!playing));
+  document.getElementById('scrub').addEventListener('input', e => { t = e.target.value / 1000 * tMax(); draw(); });
+  window.addEventListener('resize', draw);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  refTable(); faultTable();
+  const hash = location.hash.replace('#', '');
+  select(SCEN[hash] ? hash : 'show');
+  t = SCEN[scen] === SCEN.show ? 41 : 0; draw();
+})();
+</script>

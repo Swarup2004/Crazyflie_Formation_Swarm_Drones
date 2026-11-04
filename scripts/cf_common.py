@@ -21,7 +21,13 @@ os.makedirs(CACHE_DIR, exist_ok=True)
 def log_path(name, ext='csv'):
     """logs/<date>_<time>_<name>.<ext>, creating logs/ if needed."""
     os.makedirs(LOGS_DIR, exist_ok=True)
-    return os.path.join(LOGS_DIR, f"{time.strftime('%Y-%m-%d_%H%M%S')}_{name}.{ext}")
+    stamp = time.strftime('%Y-%m-%d_%H%M%S')
+    path = os.path.join(LOGS_DIR, f'{stamp}_{name}.{ext}')
+    k = 2
+    while os.path.exists(path):          # two runs in the same second must never overwrite each other
+        path = os.path.join(LOGS_DIR, f'{stamp}_{name}_{k}.{ext}')
+        k += 1
+    return path
 
 
 def find_uri(uri=None):

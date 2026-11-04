@@ -1,0 +1,30 @@
+<section id="simref" data-transition="fade" style="background:#F6F6F2;color:#2E3A44;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#B9481A">Simulation reference · 20 random seeds per scenario</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">Expected values, one column per test-ladder step</h2>
+</div>
+<table style="font-size:24px;color:#2E3A44;background:#FDFDFB;border:1px solid #DEDDD6;border-radius:16px">
+<tr><th style="width:30%;text-align:left">Metric (worst of all runs)</th><th style="width:14%;text-align:left">Target</th><th style="width:14%;text-align:left">Step 3 hover</th><th style="width:14%;text-align:left">Step 5 sync</th><th style="width:14%;text-align:left">Step 6 show</th><th style="width:14%;text-align:left">Crossing</th></tr>
+<tr><td>Runs completed</td><td>all</td><td>5 of 5</td><td>20 of 20</td><td>20 of 20</td><td>20 of 20</td></tr>
+<tr><td>Formation RMS, 10 s hold</td><td>5 cm</td><td>--</td><td>1.0 cm</td><td>0.9 cm (3.0 rot.)</td><td>0.9 cm</td></tr>
+<tr><td>Arrival spread</td><td>0.5 s</td><td>--</td><td>0.15 s</td><td>0.50 s</td><td>0.15 s</td></tr>
+<tr><td>Closest pair (estimate)</td><td>1 or more</td><td>--</td><td>3.82</td><td>3.72</td><td>1.77</td></tr>
+<tr><td>State age, 95th percentile</td><td>50 ms</td><td>40 ms</td><td>90 ms</td><td>50 ms</td><td>90 ms</td></tr>
+<tr><td>Telemetry rate, lowest drone</td><td>20 Hz</td><td>19.8 Hz</td><td>19.7 Hz</td><td>19.7 Hz</td><td>19.7 Hz</td></tr>
+</table>
+<div style="display:flex;gap:24px">
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;background:#FDFDFB;padding:28px;border-radius:16px;border:1px solid #DEDDD6">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">Faults: 40 of 40 caught</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">Worst detection: link 0.35 s, battery 0.55 s, flyaway 0.85 s, jump 0.10 s. Land all in the same cycle.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;background:#FDFDFB;padding:28px;border-radius:16px;border:2px solid #B9481A">
+<h3 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:32px;font-weight:600;color:#13202B">Misses to confirm in week 2</h3>
+<p style="font-size:24px;line-height:1.4;color:#4A5661">Rate under 20 Hz and state age up to 90 ms: at exactly 20 Hz any lost packet misses. Fix if confirmed: stream at 40 Hz.</p>
+</div>
+</div>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between">
+<p style="font-size:24px;color:#6B7782">Crazyformation · docs/SIM_REFERENCE.md · python -m scripts.sim_reference</p>
+<p style="font-size:24px;color:#6B7782">12</p>
+</div>
+<aside>Each number is the worst run, because pass and fail are judged on the worst case. The same code computes these numbers from simulated runs and later from real runs, so the columns are directly comparable. The crossing test without the CBF collided in 20 of 20 runs, which is why it is never flown. Two metrics miss their targets even in simulation: the telemetry rate and the state age. Both come from streaming at exactly 20 Hz with about 1 percent packet loss. If the real radio confirms it next week, the fix is to stream at 40 Hz.</aside>
+</section>

@@ -1,0 +1,12 @@
+<section id="vmodel" data-transition="fade" style="background:#F6F6F2;color:#2E3A44;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#B9481A">V-model</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">Simulation is the reference every hardware result is checked against</h2>
+</div>
+<img src="/_blob/31b353d181d9cef110878ea3ba4e408b" alt="V-model: client need, requirements, architecture and module design on the left, implementation at the bottom, unit tests, integration in simulation, system verification and validation on the right. The bottom two right-hand levels are done, the top two are next." style="width:1664px;height:560px;object-fit:contain;background:#FCFCFB;border-radius:16px">
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between">
+<p style="font-size:24px;color:#6B7782">Crazyformation · Check-in 1 · blue = done, orange = next (weeks 2 to 4)</p>
+<p style="font-size:24px;color:#6B7782">11</p>
+</div>
+<aside>Read the V from top left down and back up the right. Each level on the right checks the level opposite it. The bottom two are done: 32 unit tests check the module design, and the integrated system in simulation checks the architecture. The simulation runs every scenario of the test ladder over 20 random seeds and stores the expected value of every V&V metric. In weeks 2 to 4 the same scenarios run on the real hardware, and one script places each hardware number next to its simulation number: does it meet the target, and is it inside the range the simulation predicted. A result outside that range means the simulator is too optimistic there, and we have to explain why.</aside>
+</section>

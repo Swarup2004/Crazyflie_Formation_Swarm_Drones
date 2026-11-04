@@ -40,7 +40,7 @@ current result.
 | V1.4 | FR1, R1 | Hover jitter: standard deviation of position over 30 s at 0.5 m, per axis | at most 2 cm (proposed) | T | Flight | run_show --sequence hover --hold 30, analyze_run --hover | sim 4.9 mm (only the simulated noise) |
 | V2.1 | FR2 | Drones connected over one radio, one channel | 4 of 4 connect within 10 s, in 5 of 5 attempts | T | Ground | swarm_check | week 2 |
 | V2.2 | FR2, R2 | Telemetry rate per drone and packet loss, with 1, 2, 3 and 4 drones, 60 s each | at least 20 Hz per drone with 4 drones; loss at most 2 % | T | Ground | bench_link_test --sweep | week 2 |
-| V3.1 | FR3 | Age of the oldest drone's state when the control loop uses it, every cycle | 95th percentile at most 50 ms; never above 300 ms except during a detected link loss | T | Sim, Ground, Flight | run_show (summary: telemetry_age_ms) | sim, 1 % loss: 45 ms PASS; 5 % loss: 90 ms FAIL (finding F2) |
+| V3.1 | FR3 | Age of the oldest drone's state when the control loop uses it, every cycle | 95th percentile at most 50 ms; never above 300 ms except during a detected link loss | T | Sim, Ground, Flight | run_show (summary: telemetry_age_ms) | sim reference worst: show 50 ms, sync and crossing 90 ms, FAIL (findings F2, F4) |
 | V4.1 | FR4 | Shapes in the library; slot spacing as ellipsoidal distance (keep-out plus 10 cm margin); slots inside the geofence | at least 4 shapes, 1 of them 3D; every pair above 1; all inside | T/I | Unit | unittest (test_planner) | 5 shapes incl. tetrahedron, PASS |
 | V4.2 | FR4, Sec. 5 | Formation accuracy: RMS of distance to slot over a 10 s hold, all drones | at most 5 cm | T | Sim, Flight | run_show, analyze_run | sim worst 3.0 cm over 20 seeds (rotating square), PASS |
 | V5.1 | FR5 | Planning time per transition (assignment plus trajectory) | at most 100 ms, worst case | T | Unit, Sim | unittest, run_show | worst 0.31 ms over 80 runs, PASS |
@@ -89,7 +89,30 @@ conditions, plus 10 runs per fault type (120 runs, all logged).
 | F2 | With 5 % packet loss the state is 90 ms old at the 95th percentile (FR3 limit 50 ms) | each lost packet doubles the age; at 50 ms telemetry there is no slack | V2.2 in week 2 measures the real loss; if above 2 %, raise the telemetry rate to 40 Hz (25 ms) and re-test, or agree an FR3 target that allows one lost packet |
 | F3 | A drone that ignores its setpoints (flyaway) cannot be seen by the CBF | the CBF works on the setpoints | fixed: tracking check added, V6.3 now catches flyaways in 10 of 10 runs |
 
-## 7. Status of the implementation
+| F4 | Telemetry rate per drone is 19.7 Hz in simulation (R2 target 20 Hz), and the state age reaches 90 ms in some 4-drone runs even at 1 % loss | streaming at exactly 20 Hz leaves no margin: any lost packet puts the received rate under 20 Hz | same action as F2: confirm with V2.2 in week 2; if confirmed, stream at 40 Hz |
+
+## 7. Simulation reference and the V-model
+
+Simulation is the reference for every hardware result (the "integration in
+simulation" level of the V-model, docs/figures/vmodel.png).
+
+1. `python -m scripts.sim_reference` runs every scenario of the test ladder in
+   the simulator over 20 random seeds (5 for hover, 10 per fault) and stores
+   mean, standard deviation and worst value of every metric in
+   docs/figures/sim_reference.json and docs/SIM_REFERENCE.md.
+2. The hardware runs of weeks 2 to 4 produce the same summary files.
+3. `python -m scripts.compare_to_reference --scenario show_cbf logs/<runs>_summary.json`
+   puts each hardware value next to its simulation value and says whether it
+   meets the target and whether it lies inside the simulated range. Both sides
+   are computed by the same code (scripts/vv_metrics.py).
+4. A hardware value outside the simulated range means the simulator is too
+   optimistic for that metric; the report must explain why (for example real
+   Lighthouse noise, real radio loss, real downwash).
+
+The replay page (docs/replay/index.html, built by scripts/build_replay_page)
+plays the reference runs back for demonstrations.
+
+## 8. Status of the implementation
 
 - **Done and verified in simulation:** ground station (state server, swarm
   manager, planner with Hungarian assignment and synchronized minimum-jerk
