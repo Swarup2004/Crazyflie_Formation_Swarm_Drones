@@ -3,6 +3,61 @@
 Draft, 5 November 2026. Prices are indicative listings found online and must be
 confirmed with the seller before buying. GST and delivery may be extra.
 
+## Chosen layout (5 Nov)
+
+One base station at the **centre of each of the 4 walls**, facing the arena
+centre. The cage is 6 x 6 x 6 m, built from 2020 aluminium extrusion.
+
+**Height: 3.5 m from the floor (2.5 m below the top), tilted 30 degrees down.**
+A simple coverage estimate (150 x 110 degree field of view, 5 m usable range,
+deck needs the base station at least 10 degrees above its horizon, no
+occlusion) for the flight volume inside the geofence (floor to 2.5 m):
+
+| Height | Tilt | Seen by 2 or more | Seen by none |
+|---|---|---|---|
+| 3.0 m | 30 deg | 96 % | 0.1 % |
+| 3.5 m | 25 deg | 93 % | 0.9 % |
+| 3.5 m | 30 to 40 deg | 99 % (100 % at 6 m range) | 0 % |
+
+Check it with the coverage planner page from the hardware project
+(https://claude.ai/artifact/DptfdgdQzGGmhbk4BnT1cK), then confirm on the floor
+with `python -m scripts.lh_volume_map`.
+
+**Watch out: the middle of a 6 m top rail is the softest point of the cage.**
+A 2020 rail spanning 6 m sags and shakes most at mid-span, so a base station
+hung from there moves with it, and a 2.5 m hanging bar adds its own sway.
+Recommended: a **full-height post at the centre of each wall**, bolted to the
+top rail and to the bottom rail (or floor), with the base station clamped to it
+at 3.5 m. Fixed at both ends, the post is stiff, and it also props up the top
+rail. If the posts are not possible, hang the 2.5 m bar but brace it with a
+diagonal piece back to the top rail, and expect to redo the geometry more often.
+
+### BOM, recommended: full-height wall-centre posts
+
+| Item | Qty | Indicative price | Note |
+|---|---|---|---|
+| 2020 aluminium profile, cut to the cage's inside height (about 6 m) | 4 | about ₹210 to ₹280 per m from profile dealers, so about ₹5,000 to ₹6,700 | Robu sells 2020 only up to 1.5 m; buy 6 m lengths from an aluminium profile dealer |
+| 90 degree corner bracket for 2020 with M5 bolts and T-nuts | 16 | check | 2 at the top and 2 at the bottom of each post |
+| M5 sliding T-nuts for 2020, pack of 10 | 5 packs | check (Robu EasyMech) | brackets and base station plates |
+| M5 x 10 mm bolts | 50 | check | |
+| Camera ball head, 1/4 inch screw | 4 | check | gives the 30 degree tilt |
+| Small plate or bracket with a 1/4 inch hole, fixed with 2 T-nuts | 4 | check | holds each ball head on its post at 3.5 m |
+| Extension cords and cable ties | 4 | check | mains power at each wall centre |
+
+### BOM, if hanging: 2.5 m drops with a diagonal brace
+
+| Item | Qty | Indicative price | Note |
+|---|---|---|---|
+| 2020 aluminium profile, 2.5 m | 4 | about ₹2,100 to ₹2,800 for 10 m | two 5 m lengths cut in half, or cut from 6 m lengths |
+| 2020 aluminium profile, 1 m (diagonal braces) | 4 | Robu ₹489 each | |
+| 90 degree corner bracket for 2020 | 8 | check | 2 where each drop meets the top rail |
+| Angle connector or joining plate for the brace ends | 8 | check | brace from about 1 m down the drop back to the top rail |
+| T-nuts, bolts, ball heads, plates, cords | as in the table above | | |
+
+---
+
+The sections below are the earlier general notes and options.
+
 ## What matters for a Lighthouse mount
 
 1. **It must not move.** Every drone computes its position from where the base
