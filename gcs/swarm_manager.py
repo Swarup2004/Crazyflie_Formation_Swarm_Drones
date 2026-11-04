@@ -68,6 +68,12 @@ class SwarmBackend:
         pass
 
 
+def bs_count(d):
+    """Number of Lighthouse base stations the drone is using (from its bitmask), or None."""
+    mask = d.get('lighthouse.bsActive')
+    return None if mask is None else bin(int(mask)).count('1')
+
+
 def parallel(func, items):
     """func(item) for every item in its own thread. Returns {item: result}."""
     results = {}
@@ -140,16 +146,20 @@ class CrazyflieSwarm(SwarmBackend):
             cf.link_statistics.link_quality_updated.add_callback(
                 lambda q, n=name: state.update_link(n, link_quality=q))
             cf.connection_lost.add_callback(lambda uri, msg, n=name: state.update_link(n, connected=False))
+            has_bs = dc.has_log(cf, 'lighthouse.bsActive')
             if dc.has_log(cf, 'stateEstimateZ.x'):
                 # One packet per sample: positions in mm, velocities in mm/s (int16) + battery.
                 conf = LogConfig(name='state', period_in_ms=arena.TELEMETRY_PERIOD_MS)
                 for v in ('x', 'y', 'z', 'vx', 'vy', 'vz'):
                     conf.add_variable(f'stateEstimateZ.{v}', 'int16_t')
                 conf.add_variable('pm.vbat', 'float')
+                if has_bs:
+                    conf.add_variable('lighthouse.bsActive', 'uint16_t')
                 conf.data_received_cb.add_callback(
                     lambda ts, d, _, n=name: state.update(
                         n, pos=[d[f'stateEstimateZ.{k}'] / 1000 for k in 'xyz'],
-                        vel=[d[f'stateEstimateZ.v{k}'] / 1000 for k in 'xyz'], vbat=d['pm.vbat']))
+                        vel=[d[f'stateEstimateZ.v{k}'] / 1000 for k in 'xyz'], vbat=d['pm.vbat'],
+                        n_bs=bs_count(d)))
                 confs = [conf]
             else:
                 # Older firmware: floats do not fit in one 26 byte packet, use two blocks.
@@ -157,9 +167,11 @@ class CrazyflieSwarm(SwarmBackend):
                 for v in ('x', 'y', 'z'):
                     pos.add_variable(f'stateEstimate.{v}', 'float')
                 pos.add_variable('pm.vbat', 'float')
+                if has_bs:
+                    pos.add_variable('lighthouse.bsActive', 'uint16_t')
                 pos.data_received_cb.add_callback(
                     lambda ts, d, _, n=name: state.update(
-                        n, pos=[d[f'stateEstimate.{k}'] for k in 'xyz'], vbat=d['pm.vbat']))
+                        n, pos=[d[f'stateEstimate.{k}'] for k in 'xyz'], vbat=d['pm.vbat'], n_bs=bs_count(d)))
                 vel = LogConfig(name='vel', period_in_ms=arena.TELEMETRY_PERIOD_MS)
                 for v in ('vx', 'vy', 'vz'):
                     vel.add_variable(f'stateEstimate.{v}', 'float')

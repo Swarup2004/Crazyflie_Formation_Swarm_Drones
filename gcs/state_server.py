@@ -17,6 +17,7 @@ class DroneState:
     pos: np.ndarray = None          # m, world frame, from the drone's onboard EKF
     vel: np.ndarray = None          # m/s
     vbat: float = None              # V
+    n_bs: int = None                # Lighthouse base stations in use (onboard)
     link_quality: float = None      # %, from the Crazyradio
     t_update: float = None          # GCS time of the last telemetry packet [s]
     t_prev: float = None            # GCS time of the packet before that
@@ -45,7 +46,7 @@ class StateServer:
     def names(self):
         return list(self._states)
 
-    def update(self, name, pos=None, vel=None, vbat=None):
+    def update(self, name, pos=None, vel=None, vbat=None, n_bs=None):
         now = self.clock()
         with self._lock:
             s = self._states[name]
@@ -58,6 +59,8 @@ class StateServer:
                 s.vel = np.asarray(vel, dtype=float)
             if vbat is not None:
                 s.vbat = float(vbat)
+            if n_bs is not None:
+                s.n_bs = int(n_bs)
 
     def update_link(self, name, link_quality=None, connected=None):
         with self._lock:

@@ -14,7 +14,7 @@ from scripts import cf_common as dc
 
 COLUMNS = ['t', 'phase', 'step', 'drone', 'x', 'y', 'z', 'vx', 'vy', 'vz',
            'ref_x', 'ref_y', 'ref_z', 'nom_x', 'nom_y', 'nom_z', 'goal_x', 'goal_y', 'goal_z',
-           'u_x', 'u_y', 'u_z', 'vbat', 'age_ms', 'link_quality', 'cbf_active', 'cbf_ms',
+           'u_x', 'u_y', 'u_z', 'vbat', 'n_bs', 'age_ms', 'link_quality', 'cbf_active', 'cbf_ms',
            'min_metric', 'true_x', 'true_y', 'true_z']
 
 

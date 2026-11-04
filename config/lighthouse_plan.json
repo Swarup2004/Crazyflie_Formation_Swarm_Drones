@@ -1,0 +1,28 @@
+{
+ "note": "Exported from the Lighthouse coverage planner, 5 Nov 2026. The planner's arena height H = 3 m was only set to view coverage up to the base stations; the real cage is 6 x 6 x 6 m. Converted into config/lighthouse.py (world origin at the floor centre).",
+ "arena": {
+  "L": 6,
+  "W": 6,
+  "H": 3,
+  "margin": 0,
+  "zmin": 0,
+  "zmax": 2.8,
+  "fovH": 150,
+  "fovV": 110,
+  "confMargin": 10,
+  "cross": 30,
+  "range": 7,
+  "confRange": 5,
+  "elev": 5,
+  "confElev": 15,
+  "hmin": 2,
+  "hmax": 2.6,
+  "zToCeil": true
+ },
+ "bs": [
+  {"on": true, "lock": false, "wall": "W", "along": 3, "z": 3.2, "pan": 0, "tilt": 38},
+  {"on": true, "lock": false, "wall": "E", "along": 3, "z": 3.2, "pan": 0, "tilt": 36},
+  {"on": true, "lock": false, "wall": "S", "along": 3, "z": 3.2, "pan": 0, "tilt": 36},
+  {"on": true, "lock": false, "wall": "N", "along": 3, "z": 3.2, "pan": 0, "tilt": 36}
+ ]
+}

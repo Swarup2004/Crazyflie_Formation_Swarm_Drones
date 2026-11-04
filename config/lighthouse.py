@@ -1,12 +1,22 @@
 """Lighthouse base station poses in the world frame.
 
-Two ways to give the geometry to the drones (scripts/lh_set_geometry.py):
+World frame: origin on the floor at the CENTRE of the 6 x 6 x 6 m cage, z up,
++x towards the east wall, +y towards the north wall.
+
+The poses below are the PLANNED layout from the coverage planner
+(config/lighthouse_plan.json, 5 Nov): one base station at the centre of each
+wall, 3.2 m up, facing the arena centre, tilted 36 to 38 degrees down. The
+simulator uses them for its Lighthouse model. Once the base stations are
+mounted, either:
 
 1. From cfclient (easiest with 4 base stations): Lighthouse tab, "Manage
    geometry", estimate the geometry, then "Save system config" to
-   config/lighthouse_system.yaml. The script reads that file.
+   config/lighthouse_system.yaml. scripts/lh_set_geometry reads that file
+   first, or
+2. Measure the real poses and replace the planned values below, setting
+   'source' to 'measured'.
 
-2. From measured poses: fill in BASE_STATIONS below.
+Fields:
    - channel: the channel set on the base station (1 to 16).
    - position: [x, y, z] of the lens centre in metres, world frame.
    - yaw_deg: the direction the base station faces, seen from above,
@@ -21,14 +31,34 @@ known floor points with  python -m scripts.lh_calibrate verify.
 import math
 
 SYSTEM_FILE = 'config/lighthouse_system.yaml'
+PLAN_FILE = 'config/lighthouse_plan.json'
 
-# Fill these in when the poses are known (None = not set yet).
+# Planned layout (coverage planner, 5 Nov). Planner walls W/E/S/N = -x/+x/-y/+y,
+# "along 3" of a 6 m wall = its centre, pan 0 = facing straight into the arena.
 BASE_STATIONS = [
-    {'channel': 1, 'position': None, 'yaw_deg': None, 'tilt_down_deg': None, 'roll_deg': 0.0},
-    {'channel': 2, 'position': None, 'yaw_deg': None, 'tilt_down_deg': None, 'roll_deg': 0.0},
-    {'channel': 3, 'position': None, 'yaw_deg': None, 'tilt_down_deg': None, 'roll_deg': 0.0},
-    {'channel': 4, 'position': None, 'yaw_deg': None, 'tilt_down_deg': None, 'roll_deg': 0.0},
+    {'channel': 1, 'wall': 'W', 'position': [-3.0, 0.0, 3.2], 'yaw_deg': 0.0, 'tilt_down_deg': 38.0,
+     'roll_deg': 0.0, 'source': 'planned'},
+    {'channel': 2, 'wall': 'E', 'position': [3.0, 0.0, 3.2], 'yaw_deg': 180.0, 'tilt_down_deg': 36.0,
+     'roll_deg': 0.0, 'source': 'planned'},
+    {'channel': 3, 'wall': 'S', 'position': [0.0, -3.0, 3.2], 'yaw_deg': 90.0, 'tilt_down_deg': 36.0,
+     'roll_deg': 0.0, 'source': 'planned'},
+    {'channel': 4, 'wall': 'N', 'position': [0.0, 3.0, 3.2], 'yaw_deg': -90.0, 'tilt_down_deg': 36.0,
+     'roll_deg': 0.0, 'source': 'planned'},
 ]
+
+# Visibility rules, the same numbers the coverage planner uses.
+#   usable    = inside the full field of view, within RANGE_MAX, base station at
+#               least ELEV_MIN above the deck's horizon (the deck's sensors face up)
+#   confident = inside the field of view narrowed by CONF_MARGIN on each axis,
+#               within RANGE_CONF and at least ELEV_CONF above the horizon
+#   good fix  = 2 or more confident base stations whose beams to the drone cross
+#               at CROSS_MIN degrees or more (otherwise depth is poorly determined)
+COVERAGE = {
+    'FOV_H': 150.0, 'FOV_V': 110.0, 'CONF_MARGIN': 10.0,
+    'RANGE_MAX': 7.0, 'RANGE_CONF': 5.0,
+    'ELEV_MIN': 5.0, 'ELEV_CONF': 15.0,
+    'CROSS_MIN': 30.0,
+}
 
 
 def rotation_matrix(bs):
@@ -56,3 +86,8 @@ def configured():
             if bs['position'] is not None
             and (bs.get('rotation_matrix') is not None
                  or (bs['yaw_deg'] is not None and bs['tilt_down_deg'] is not None))]
+
+
+def planned_only():
+    """True while the poses are still the plan, not measured on the real mounts."""
+    return any(bs.get('source') == 'planned' for bs in configured())

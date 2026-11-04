@@ -39,6 +39,7 @@ TELEMETRY_PERIOD_MS = 50        # FR3: state at the GCS at most 50 ms old
 LINK_TIMEOUT = 0.30             # s, FR6 / R6
 MAX_JUMP = 0.25                 # m between two telemetry samples = broken estimate
 TRACK_ERR_MAX = 0.30            # m from the setpoint for 0.3 s = drone not following commands
+LH_LOST_TIME = 0.5              # s with no Lighthouse base station in use = estimate drifting, land all
 
 # ---- Battery --------------------------------------------------------------------
 VBAT_TAKEOFF_MIN = 3.7          # V at rest, checked before takeoff

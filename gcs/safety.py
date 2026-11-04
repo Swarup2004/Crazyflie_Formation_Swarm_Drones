@@ -2,8 +2,8 @@
 states from the state server, independent of the planner and the CBF.
 
 Checks: ellipsoid separation for every pair, geofence, link timeout, battery
-under load, position jumps (a broken estimate) and tracking error (a drone that
-does not follow its setpoint). The E-stop keys are handled
+under load, position jumps (a broken estimate), tracking error (a drone that
+does not follow its setpoint) and Lighthouse loss (no base station in use). The E-stop keys are handled
 by gcs/keyboard.py and end up in the same land-all path.
 
 Response:
@@ -52,6 +52,7 @@ class SafetyMonitor:
     def __init__(self, low_battery_samples=10, track_samples=6):
         self.track_samples = track_samples               # 6 x 50 ms = 0.3 s
         self._track_count = {}
+        self._nobs_count = {}
         self.lo = np.array(arena.fence_min())
         self.hi = np.array(arena.fence_max())
         # Being low is not a hazard (takeoff and landing pass through it), so the
@@ -77,6 +78,12 @@ class SafetyMonitor:
                                      f'{n}: outside the geofence at {np.round(s.pos, 2).tolist()}', LAND))
             if s.jump() > arena.MAX_JUMP:
                 out.append(Violation('jump', (n,), s.jump(), f'{n}: position jumped {s.jump():.2f} m', LAND))
+            # No Lighthouse base station in use: the onboard estimate now runs on the IMU
+            # alone and drifts within a second or two.
+            if s.n_bs is not None:
+                self._nobs_count[n] = self._nobs_count.get(n, 0) + 1 if s.n_bs == 0 else 0
+                if self._nobs_count[n] * arena.TELEMETRY_PERIOD_MS / 1000 >= arena.LH_LOST_TIME:
+                    out.append(Violation('lighthouse', (n,), 0, f'{n}: no Lighthouse base station in use', LAND))
             # A drone far from its setpoint is not following commands (flyaway, damaged
             # propeller, controller fault). The CBF works on setpoints, so it cannot see
             # this drone: land everyone.

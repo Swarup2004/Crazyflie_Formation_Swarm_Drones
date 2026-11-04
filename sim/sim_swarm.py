@@ -4,7 +4,12 @@ What is modelled (simple on purpose, but each item exists for a reason):
   * Position tracking: a damped second-order response to the setpoint
     (natural frequency 6 rad/s), roughly how fast a Crazyflie's PID follows a
     streamed position setpoint. It gives a realistic tracking lag of a few cm.
-  * Lighthouse noise: Gaussian noise on the reported position (default 5 mm).
+  * Lighthouse: each drone's onboard estimate depends on which of the 4 planned
+    base stations (config/lighthouse.py) it can see from where it is
+    (sim/lighthouse_model.py): small noise with a good fix, more noise with a
+    weak one, poor depth with one base station, IMU drift with none. The drone
+    steers by its ESTIMATE, so a bad estimate also moves the real drone; the
+    true position is kept separately for the safety statistics.
   * Telemetry: one packet per drone every 50 ms, random packet loss, and the
     time stamp is the GCS clock, as on the real radio.
   * Takeoff / land: like the onboard high-level commander (smooth vertical move).
@@ -14,7 +19,8 @@ What is modelled (simple on purpose, but each item exists for a reason):
     0.6 m below) is pushed down. Used by the downwash test in simulation.
   * Battery: slow drain in flight plus sag under load.
   * Failure injection: link loss, low battery, a flyaway that leaves the
-    geofence (ignores setpoints until it is told to land), estimate jump.
+    geofence (ignores setpoints until it is told to land), estimate jump,
+    Lighthouse loss (every beam to one drone blocked).
 
 Time is virtual: wait(dt) advances the physics. With realtime=True it also
 sleeps, so a run looks like the real thing.
@@ -26,6 +32,7 @@ import numpy as np
 from config import arena
 from gcs.planner.trajectory import s_profile
 from gcs.swarm_manager import SwarmBackend, start_layout
+from sim.lighthouse_model import GOOD, NONE, EstimateError, LighthouseModel
 
 PHYS_DT = 0.01
 WN, ZETA = 6.0, 0.9
@@ -34,6 +41,7 @@ WATCHDOG_CUT = 2.0
 DOWNWASH_R = 0.2
 DOWNWASH_DEPTH = 0.6
 DOWNWASH_ACC = 4.0      # m/s^2 at the centre of the downwash column
+LH_EVERY = 5            # physics steps between Lighthouse visibility updates (50 ms)
 
 
 class SimDrone:
@@ -50,13 +58,20 @@ class SimDrone:
         self.armed = False
         self.link_up = True
         self.rng = rng
-        self.bias = np.zeros(3)       # estimate error (jump injection)
+        self.bias = np.zeros(3)       # extra estimate error (jump injection)
+        self.est_err = None           # EstimateError, set by SimSwarm
+        self.lh_blind = False         # Lighthouse loss injection
         self.drift = np.zeros(3)      # constant push (geofence injection)
         self.battery_fault = False
 
     @property
     def flying(self):
         return self.mode in ('hl', 'track', 'level', 'flyaway')
+
+    @property
+    def est(self):
+        """The drone's own position estimate (what it reports and steers by)."""
+        return self.p + self.est_err.error + self.bias
 
     def vbat(self):
         if self.battery_fault:
@@ -68,7 +83,8 @@ class SimDrone:
 class SimSwarm(SwarmBackend):
     is_real = False
 
-    def __init__(self, names=None, starts=None, realtime=False, noise=0.005, packet_loss=0.01, seed=1):
+    def __init__(self, names=None, starts=None, realtime=False, noise=0.005, packet_loss=0.01, seed=1,
+                 lighthouse=True):
         self.rng = np.random.default_rng(seed)
         self.realtime = realtime
         self.noise = noise
@@ -78,6 +94,11 @@ class SimSwarm(SwarmBackend):
         names = list(names or ['cf1', 'cf2', 'cf3', 'cf4'])
         starts = starts or start_layout(len(names))
         self.all = {n: SimDrone(n, s, self.rng.uniform(4.05, 4.15), self.rng) for n, s in zip(names, starts)}
+        self.lh = LighthouseModel() if lighthouse else None   # None: every drone always has a good fix
+        for d in self.all.values():
+            d.est_err = EstimateError(self.rng, noise)
+        self._steps = 0
+        self.lh_time = {}             # name -> seconds spent at each fix level while flying
         self.names = []
         self.starts = {}
         self.state = None
@@ -157,7 +178,7 @@ class SimSwarm(SwarmBackend):
     # ---- failure injection ------------------------------------------------------------
     def inject(self, kind, drone, at):
         """kind: link, battery, flyaway, jump. Happens at sim time `at` (s since start)."""
-        if kind not in ('link', 'battery', 'flyaway', 'jump'):
+        if kind not in ('link', 'battery', 'flyaway', 'jump', 'lighthouse'):
             raise ValueError(f'unknown failure {kind}')
         self.injections.append([at, kind, drone, False])
 
@@ -179,10 +200,28 @@ class SimSwarm(SwarmBackend):
                 d.v = np.array([0.5, 0.0, 0.0])
             elif kind == 'jump':
                 d.bias = np.array([0.5, 0.0, 0.0])
+            elif kind == 'lighthouse':
+                d.lh_blind = True                        # every beam blocked: IMU only, drifts
 
     # ---- physics ------------------------------------------------------------------------
+    def _update_estimates(self, dt):
+        for d in self.all.values():
+            if d.lh_blind:
+                level, n_bs = NONE, 0
+            elif self.lh is not None:
+                level, n_bs, _ = self.lh.quality(d.p)
+            else:
+                level, n_bs = GOOD, 4
+            d.est_err.update(level, n_bs, dt)
+            if d.flying and d.name in self.names:
+                tl = self.lh_time.setdefault(d.name, {})
+                tl[level] = tl.get(level, 0.0) + dt
+
     def _step(self, dt):
         self._apply_injections()
+        if self._steps % LH_EVERY == 0:
+            self._update_estimates(dt * LH_EVERY)
+        self._steps += 1
         flying = [d for d in self.all.values() if d.flying or d.mode == 'falling']
         for d in self.all.values():
             if d.mode == 'ground' or d.mode == 'crashed':
@@ -210,7 +249,7 @@ class SimSwarm(SwarmBackend):
             elif d.mode == 'level':
                 acc = -2.0 * d.v                       # holds attitude level, drifts to a stop
             else:
-                acc = WN ** 2 * (d.ref - d.p) - 2 * ZETA * WN * d.v
+                acc = WN ** 2 * (d.ref - d.est) - 2 * ZETA * WN * d.v   # steers by its estimate
                 acc += self.rng.normal(0, 0.05, 3)    # air disturbance
             for o in flying:                           # downwash from drones above
                 if o is d:
@@ -245,8 +284,7 @@ class SimSwarm(SwarmBackend):
             d = self.all[n]
             if not d.link_up or self.rng.random() < self.packet_loss:
                 continue
-            meas = d.p + d.bias + self.rng.normal(0, self.noise, 3)
-            self.state.update(n, pos=meas, vel=d.v + d.drift, vbat=d.vbat())
+            self.state.update(n, pos=d.est, vel=d.v + d.drift, vbat=d.vbat(), n_bs=d.est_err.n_bs)
             self.state.update_link(n, link_quality=100 * (1 - self.packet_loss))
 
     def true_positions(self):

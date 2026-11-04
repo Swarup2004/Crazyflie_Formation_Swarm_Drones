@@ -14,10 +14,11 @@ would see in a real failure, and the response (land all) is tested safely:
   battery  the drone's battery reads 3.0 V         -> low battery
   flyaway  its reported position slides +x at 0.5 m/s (as if it ignored commands)
   jump     its reported position jumps 0.5 m once
+  lighthouse  it reports 0 base stations in use
 """
 import numpy as np
 
-KINDS = ('link', 'battery', 'flyaway', 'jump')
+KINDS = ('link', 'battery', 'flyaway', 'jump', 'lighthouse')
 
 
 def parse(spec):
@@ -41,7 +42,7 @@ class TelemetryFaults:
         self.clock = clock
         state.update = self.update
 
-    def update(self, name, pos=None, vel=None, vbat=None):
+    def update(self, name, pos=None, vel=None, vbat=None, n_bs=None):
         now = self.clock()
         for kind, drone, at in self.faults:
             if drone != name or now < at:
@@ -54,4 +55,6 @@ class TelemetryFaults:
                 pos = np.asarray(pos) + [0.5 * (now - at), 0.0, 0.0]
             if kind == 'jump' and pos is not None:
                 pos = np.asarray(pos) + [0.5, 0.0, 0.0]
-        self._update(name, pos=pos, vel=vel, vbat=vbat)
+            if kind == 'lighthouse':
+                n_bs = 0
+        self._update(name, pos=pos, vel=vel, vbat=vbat, n_bs=n_bs)

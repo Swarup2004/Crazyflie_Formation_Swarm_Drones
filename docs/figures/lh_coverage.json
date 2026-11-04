@@ -1,0 +1,48 @@
+{
+ "planned": true,
+ "volume_percent": {
+  "good": 90.11290492771974,
+  "weak": 9.887095072280257,
+  "single": 0.0,
+  "none": 0.0
+ },
+ "points": 9477,
+ "slots": {
+  "line": [
+   "good",
+   "good",
+   "good",
+   "good"
+  ],
+  "square": [
+   "good",
+   "good",
+   "good",
+   "good"
+  ],
+  "diamond": [
+   "good",
+   "good",
+   "good",
+   "good"
+  ],
+  "tetrahedron": [
+   "good",
+   "good",
+   "good",
+   "good"
+  ],
+  "rotating_square": [
+   "good",
+   "good",
+   "good",
+   "good"
+  ]
+ },
+ "starts": [
+  "good",
+  "good",
+  "good",
+  "good"
+ ]
+}

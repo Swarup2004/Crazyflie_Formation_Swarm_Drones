@@ -81,7 +81,7 @@ def main():
     ap.add_argument('--sequence', default='show', choices=SEQUENCES)
     ap.add_argument('--no-cbf', action='store_true', help='baseline: no CBF safety filter')
     ap.add_argument('--hold', type=float, default=None, help=f'hold per shape [s] (default {arena.HOLD_TIME})')
-    ap.add_argument('--inject', nargs='*', default=[], help='faults KIND:DRONE@SECONDS (link, battery, flyaway, jump)')
+    ap.add_argument('--inject', nargs='*', default=[], help='faults KIND:DRONE@SECONDS (link, battery, flyaway, jump, lighthouse)')
     ap.add_argument('--realtime', action='store_true', help='simulator: run at real speed')
     ap.add_argument('--seed', type=int, default=1, help='simulator random seed')
     args = ap.parse_args()

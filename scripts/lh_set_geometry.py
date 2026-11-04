@@ -65,6 +65,9 @@ def main():
         tilt = np.degrees(-np.arcsin(np.clip(g.rotation_matrix[2][0], -1, 1)))
         print(f'  base station channel {k + 1}: position {np.round(g.origin, 3).tolist()} m,'
               f' faces {yaw:+.0f} deg, tilted {tilt:+.0f} deg down')
+    if source == 'config/lighthouse.py' and lighthouse.planned_only():
+        print('  WARNING: these are the PLANNED poses, not measured ones. Accuracy will only be as good as the'
+              ' mounting matches the plan. Prefer the cfclient system config, or measure and update.')
     if len(geos) < 4:
         print(f'  NOTE: only {len(geos)} of 4 base stations have a pose.')
     if args.dry_run:

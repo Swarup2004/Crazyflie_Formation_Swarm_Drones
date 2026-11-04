@@ -162,7 +162,7 @@ class Mission:
                          x=p[0], y=p[1], z=p[2], vx=v[0], vy=v[1], vz=v[2],
                          ref_x=r[0], ref_y=r[1], ref_z=r[2], nom_x=nd[0], nom_y=nd[1], nom_z=nd[2],
                          goal_x=g[0], goal_y=g[1], goal_z=g[2], u_x=uu[0], u_y=uu[1], u_z=uu[2],
-                         vbat=s.vbat, age_ms=s.age(now) * 1000, link_quality=s.link_quality,
+                         vbat=s.vbat, n_bs=s.n_bs, age_ms=s.age(now) * 1000, link_quality=s.link_quality,
                          cbf_active=(cbf_info or {}).get('active'), cbf_ms=(cbf_info or {}).get('solve_ms'),
                          min_metric=metric, true_x=tp[0], true_y=tp[1], true_z=tp[2])
 
@@ -463,6 +463,8 @@ class Mission:
         }
         if hasattr(self.b, 'min_true_metric'):
             out['min_ellipsoid_metric_true'] = self.b.min_true_metric
+        if getattr(self.b, 'lh_time', None):
+            out['lighthouse_fix_time_s'] = {n: {k: round(v, 1) for k, v in t.items()} for n, t in self.b.lh_time.items()}
         if self.ground:
             out['ground_test'] = True
             out['commands_swallowed'] = self.b.swallowed
