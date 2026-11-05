@@ -1,0 +1,23 @@
+<section id="rubric" data-transition="fade" style="background:#F6F6F2;color:#2E3A44;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<p style="font-size:24px;letter-spacing:3px;text-transform:uppercase;color:#B9481A">Rubric: simulation against a real drone show</p>
+<h2 style="font-family:'Space Grotesk', Arial, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#13202B">5 of 9 met, 2 partial, flight still to come</h2>
+</div>
+<table style="font-size:24px;color:#2E3A44;background:#FDFDFB;border:1px solid #DEDDD6;border-radius:16px">
+<tr><th style="width:17%;text-align:left">Criterion</th><th style="width:33%;text-align:left">A real drone light show</th><th style="width:37%;text-align:left">Our system today (simulation)</th><th style="width:13%;text-align:left">Score</th></tr>
+<tr><td>Positioning</td><td>RTK GPS outdoors, centimetre level</td><td>Lighthouse model: 90 % good fix</td><td><span style="color:#B9481A"><b>Partial</b></span></td></tr>
+<tr><td>Communication</td><td>One ground station to the whole fleet</td><td>One Crazyradio, 4 addresses, 20 Hz</td><td><span style="color:#1F5F99"><b>Met</b></span></td></tr>
+<tr><td>Shapes</td><td>Animation planned offline</td><td>4 shapes live, assignment in 0.31 ms</td><td><span style="color:#1F5F99"><b>Met</b></span></td></tr>
+<tr><td>Sync arrival</td><td>Timed paths, all drones in step</td><td>Spread 0.55 s, target 0.5 s</td><td><span style="color:#B9481A"><b>Partial</b></span></td></tr>
+<tr><td>No collisions</td><td>Paths checked offline, metres apart</td><td>CBF live: closest 1.99, baseline 0.33</td><td><span style="color:#1F5F99"><b>Met</b></span></td></tr>
+<tr><td>Failsafes</td><td>Geofence, link and battery failsafes</td><td>40 of 40 faults caught, land all</td><td><span style="color:#1F5F99"><b>Met</b></span></td></tr>
+<tr><td>Robustness</td><td>Flies through wind and GPS noise</td><td>80 of 80 shows safe with loss and noise</td><td><span style="color:#1F5F99"><b>Met</b></span></td></tr>
+<tr><td>Scale</td><td>Hundreds to thousands of drones</td><td>4 drones, as the brief asks</td><td><span style="color:#6B7782"><b>By design</b></span></td></tr>
+<tr><td>Real flight</td><td>Proven outdoors, show after show</td><td>Ground tests week 2, flight week 3</td><td><span style="color:#6B7782"><b>Not yet</b></span></td></tr>
+</table>
+<div style="position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between">
+<p style="font-size:24px;color:#6B7782">Met: does what a show needs, in simulation · Partial: works, known gap · Not yet: needs hardware</p>
+<p style="font-size:24px;color:#6B7782">20</p>
+</div>
+<aside>This rubric compares our system with what a commercial drone light show has to do, criterion by criterion. Real shows fly outdoors on RTK GPS and plan every path offline before the show; ours plans live from the ground station and avoids collisions online with the CBF, which a pre-planned show does not need. Five criteria are met in simulation. Positioning is partial because the Lighthouse accuracy is still a model until the base stations are measured next week. Synchronized arrival is partial because the spread is 0.55 s against our 0.5 s target, finding F1. Scale is different by design: the brief asks for four drones. The last row is the honest one: nothing has flown yet, so everything here is a simulation result until the ground tests in week 2 and the first flights in week 3.</aside>
+</section>
