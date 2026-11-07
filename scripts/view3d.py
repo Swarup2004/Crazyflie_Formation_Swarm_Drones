@@ -446,7 +446,11 @@ def main():
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--speed', type=float, default=1.0, help='start speed (0.5, 1, 2, 4)')
     ap.add_argument('--save', default=None, help='replay only: save a GIF instead of opening a window')
+    ap.add_argument('--today', action='store_true', help="rehearse today's lab setup instead of the final design")
     args = ap.parse_args()
+    from config import site
+    if args.sim and not args.today:
+        site.use_final_layout()
 
     import matplotlib
     if args.save:

@@ -282,6 +282,11 @@ class GroundOnly(SwarmBackend):
 
 
 def start_layout(n, spacing=1.0):
-    """Default ground spots for n drones (simulator): a row along y, `spacing` apart."""
+    """Default ground spots for n drones (simulator): a row along y, `spacing` apart,
+    squeezed (down to MIN_START_SPACING) to fit inside the geofence."""
+    lo, hi = arena.fence_min(), arena.fence_max()
+    if n > 1:
+        spacing = max(arena.MIN_START_SPACING, min(spacing, (hi[1] - lo[1] - 0.4) / (n - 1)))
     ys = np.linspace(-(n - 1) / 2, (n - 1) / 2, n) * spacing
-    return [(-1.0, float(y), 0.0) for y in ys]
+    x = max(-1.0, lo[0] + 0.3)
+    return [(x, float(y), 0.0) for y in ys]

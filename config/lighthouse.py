@@ -46,6 +46,13 @@ BASE_STATIONS = [
      'roll_deg': 0.0, 'source': 'planned'},
 ]
 
+# What is actually hanging on the walls right now, wall -> channel set on the
+# back of that base station. 7 Nov 2026: two stations on ADJACENT walls (W and S
+# in this frame) until the aluminium profiles for the other two arrive. When all
+# four are up, set INSTALLED = {'W': 1, 'E': 2, 'S': 3, 'N': 4} (or the real channels).
+# The simulator, the coverage map and lh_set_geometry all use only these.
+INSTALLED = {'W': 1, 'S': 2}
+
 # Visibility rules, the same numbers the coverage planner uses.
 #   usable    = inside the full field of view, within RANGE_MAX, base station at
 #               least ELEV_MIN above the deck's horizon (the deck's sensors face up)
@@ -80,9 +87,16 @@ def rotation_matrix(bs):
     return mul(mul(rz, ry), rx)
 
 
-def configured():
-    """Base stations whose pose has been filled in."""
-    return [bs for bs in BASE_STATIONS
+def configured(plan=False):
+    """Base stations that are installed (INSTALLED) and have a pose, with the channel
+    that is set on the real base station. plan=True: the full 4-station plan."""
+    out = []
+    for bs in BASE_STATIONS:
+        if plan:
+            out.append(bs)
+        elif bs['wall'] in INSTALLED:
+            out.append(dict(bs, channel=INSTALLED[bs['wall']]))
+    return [bs for bs in out
             if bs['position'] is not None
             and (bs.get('rotation_matrix') is not None
                  or (bs['yaw_deg'] is not None and bs['tilt_down_deg'] is not None))]

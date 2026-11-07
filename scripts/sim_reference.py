@@ -95,6 +95,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--seeds', type=int, default=20)
     args = ap.parse_args()
+    from config import site
+    site.use_final_layout()          # the reference is for the final 4-station design
     dc.LOGS_DIR = tempfile.mkdtemp(prefix='crazyformation_ref_')   # reference runs never mix with logs/
     seeds = range(1, args.seeds + 1)
     ref = {'seeds': args.seeds, 'lighthouse': {'planned': lighthouse.planned_only(), 'stations': lighthouse.configured()},

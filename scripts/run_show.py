@@ -8,6 +8,9 @@ Simulator (test ladder step 1, safe to run any time):
     python -m scripts.run_show --sim --realtime              # watch it at real speed
     python -m scripts.run_show --sim --view                  # watch it live in 3D
 
+Rehearse today's lab (only the installed base stations, flight box):
+    python -m scripts.run_show --sim --today --only cf1 --sequence hover
+
 Ground test (week 2, real drones on the floor, NOTHING flies, no "yes" needed):
     python -m scripts.run_show --ground --sequence show                 # telemetry age and rate over a run
     python -m scripts.run_show --ground --inject link:cf2@20            # failsafe detection on the real radio
@@ -86,7 +89,14 @@ def main():
     ap.add_argument('--realtime', action='store_true', help='simulator: run at real speed')
     ap.add_argument('--seed', type=int, default=1, help='simulator random seed')
     ap.add_argument('--view', action='store_true', help='simulator: watch it live in 3D (scripts/view3d.py)')
+    ap.add_argument('--today', action='store_true',
+                    help="simulator: rehearse today's lab setup (installed base stations, flight box) "
+                         'instead of the final 4-station design')
     args = ap.parse_args()
+    from config import site
+    if args.sim and not args.today:
+        site.use_final_layout()
+    print(f'Layout: {site.describe()}')
     if args.view:
         if not args.sim:
             sys.exit('--view works with --sim. For a real flight, replay its log: python -m scripts.view3d --replay ...')
@@ -94,7 +104,8 @@ def main():
         sys.argv = (['view3d', '--sim', '--sequence', args.sequence, '--seed', str(args.seed)]
                     + (['--no-cbf'] if args.no_cbf else []) + (['--hold', str(args.hold)] if args.hold else [])
                     + (['--drones', str(len(args.only))] if args.only else [])
-                    + (['--inject', *args.inject] if args.inject else []))
+                    + (['--inject', *args.inject] if args.inject else [])
+                    + (['--today'] if args.today else []))
         view3d.main()
         return
 

@@ -2,6 +2,8 @@
 
     python -m unittest discover -s tests
 """
+from config.site import use_final_layout
+use_final_layout()   # tests check the final 4-station design
 import unittest
 
 import numpy as np

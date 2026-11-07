@@ -13,6 +13,12 @@ FENCE_MARGIN = 0.4              # m, geofence = arena shrunk by this on every si
 # Flying high gives nothing for this project and a fall hurts more, so cap the height.
 FENCE_Z_MAX = 2.5               # m
 
+# While only 2 base stations are up (7 Nov 2026, adjacent walls), every flight stays
+# inside this box around the arena centre, where both stations give a good fix
+# (scripts/lh_coverage: 99.8 % good from 0.3 to 1.5 m). The geofence is the box itself.
+# Set to None once all 4 base stations are mounted.
+FLIGHT_BOX = ((-1.0, -1.0, 0.0), (1.0, 1.0, 1.5))   # m, (min, max)
+
 # ---- Inter-agent keep-out ellipsoid (centre to centre) ------------------------
 # ||E^-1 (p_i - p_j)|| >= 1 with E = diag(R_XY, R_XY, R_Z). Tuned by the downwash test.
 R_XY = 0.15                     # m
@@ -59,9 +65,15 @@ ROTATE_RATE = 0.25              # rad/s, rotating square
 
 
 def fence_min():
-    return tuple(a + FENCE_MARGIN for a in ARENA_MIN)
+    lo = tuple(a + FENCE_MARGIN for a in ARENA_MIN)
+    if FLIGHT_BOX is not None:
+        lo = tuple(max(a, b) for a, b in zip(lo, FLIGHT_BOX[0]))
+    return lo
 
 
 def fence_max():
     x, y, z = (a - FENCE_MARGIN for a in ARENA_MAX)
-    return (x, y, min(z, FENCE_Z_MAX))
+    hi = (x, y, min(z, FENCE_Z_MAX))
+    if FLIGHT_BOX is not None:
+        hi = tuple(min(a, b) for a, b in zip(hi, FLIGHT_BOX[1]))
+    return hi

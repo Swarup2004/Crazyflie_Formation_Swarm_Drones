@@ -56,7 +56,7 @@ NFR1 to NFR6 (qualitative): Responsiveness, Accuracy, Safety, Robustness, Usabil
 
 - 3 Crazyflie 2.1 are flyable.
 - 1 Lighthouse deck, 1 Crazyradio.
-- 4 Lighthouse base stations are now mounted in the arena (6 x 6 x 6 m). Their poses will be given later; they go in config/lighthouse.py.
+- 2 Lighthouse base stations hang on two adjacent walls (7 Nov 2026); the other 2 follow when the aluminium profiles arrive. config/lighthouse.py INSTALLED lists what is up, and config/arena.py FLIGHT_BOX keeps flights in a 2 x 2 m box at the centre until all 4 are up. Simulator and tests use the final 4-station design (config/site.py); add --today to rehearse the lab setup. Flight-day runbook: docs/hardware/FLIGHT_DAY_2BS.md.
 - One drone already does takeoff, hover and land with Lighthouse.
 - Still needed: 3 more decks.
 

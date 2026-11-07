@@ -54,7 +54,7 @@ def figure(model, path):
     import matplotlib.pyplot as plt
     from matplotlib.colors import ListedColormap
     analyze_run.style(plt)
-    heights = [0.3, 1.2, 2.0, arena.fence_max()[2]]
+    heights = sorted({0.3, 1.0, min(2.0, arena.fence_max()[2]), arena.fence_max()[2]})
     xs = np.linspace(-3, 3, 61)
     cmap = ListedColormap(['#2a78d6', '#9cc3ea', '#eda100', '#b9481a'])
     fig, axes = plt.subplots(1, len(heights), figsize=(16, 4.6))
@@ -74,13 +74,21 @@ def figure(model, path):
     handles = [plt.Rectangle((0, 0), 1, 1, color=cmap(i)) for i in range(4)]
     fig.legend(handles, ['good fix (2+ confident, crossing 30 deg+)', 'weak fix (2+ usable)', 'one base station',
                          'none'], loc='lower center', ncol=4, bbox_to_anchor=(0.5, -0.06), frameon=False)
-    fig.suptitle('Lighthouse coverage of the planned layout (squares = base stations at 3.2 m, dashed = geofence)',
+    fig.suptitle(f'Lighthouse coverage, {len(lighthouse.configured())} base stations (squares, planned poses at 3.2 m; dashed = geofence)',
                  fontsize=12)
     fig.savefig(path, dpi=150, bbox_inches='tight')
     plt.close(fig)
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--final', action='store_true', help='the final 4-station plan instead of what is installed')
+    args = ap.parse_args()
+    from config import site
+    if args.final:
+        site.use_final_layout()
+    print(f'Layout: {site.describe()}')
     model = LighthouseModel()
     stats, n = volume_stats(model)
     slots, starts = slot_check(model)
@@ -97,11 +105,12 @@ def main():
         print(f'  {name:<16} ' + ', '.join(levels))
     print('  start spots      ' + ', '.join(starts))
     os.makedirs(OUT, exist_ok=True)
-    figure(model, os.path.join(OUT, 'lh_coverage.png'))
-    with open(os.path.join(OUT, 'lh_coverage.json'), 'w') as f:
+    stem = 'lh_coverage' if len(lighthouse.configured()) == 4 else f'lh_coverage_{len(lighthouse.configured())}bs'
+    figure(model, os.path.join(OUT, stem + '.png'))
+    with open(os.path.join(OUT, stem + '.json'), 'w') as f:
         json.dump({'planned': lighthouse.planned_only(), 'volume_percent': stats, 'points': n,
                    'slots': {k: v for k, v in slots}, 'starts': starts}, f, indent=1)
-    print('\nWrote docs/figures/lh_coverage.png and lh_coverage.json')
+    print(f'\nWrote docs/figures/{stem}.png and {stem}.json')
 
 
 if __name__ == '__main__':

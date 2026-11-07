@@ -3,6 +3,8 @@ injection. These are the acceptance checks for FR4, FR5, FR6 in simulation.
 
     python -m unittest discover -s tests
 """
+from config.site import use_final_layout
+use_final_layout()   # tests check the final 4-station design
 import contextlib
 import io
 import tempfile

@@ -21,7 +21,7 @@ Run everything from the repo root as `python -m scripts.<name>`.
 ## Quick start
 
 ```bash
-python -m unittest discover -s tests             # 32 tests, about 2 s
+python -m unittest discover -s tests             # 49 tests, about 20 s
 python -m scripts.run_show --sim                 # full shape show, 4 virtual drones
 python -m scripts.run_show --sim --sequence cross --no-cbf   # what happens without the CBF
 python -m scripts.make_figures                   # rebuild docs/figures
@@ -43,6 +43,14 @@ every drone and the closest pair over time. Controls: Play/Pause (freezes the
 simulation clock), a timeline to look back, speed 0.5x to 4x, Take off / Reset, shape
 buttons and Land, a CBF on/off switch, and fault buttons for a chosen drone. With
 `--sequence show` (or `run_show --sim --view`) the run is scripted instead.
+
+## Today's lab setup
+
+Until all 4 base stations are mounted, `config/lighthouse.py` (`INSTALLED`) lists the
+two that are up and `config/arena.py` (`FLIGHT_BOX`) keeps every flight in a 2 x 2 m
+box at the centre. The simulator and the tests still use the final design; add
+`--today` to `run_show --sim` or `view3d --sim` to rehearse the lab setup. Runbook for
+the first flights: [docs/hardware/FLIGHT_DAY_2BS.md](docs/hardware/FLIGHT_DAY_2BS.md).
 
 ## Test ladder and the script for each step
 

@@ -3,6 +3,8 @@ safety check, and that the planned layout covers every shape.
 
     python -m unittest discover -s tests
 """
+from config.site import use_final_layout
+use_final_layout()   # tests check the final 4-station design
 import contextlib
 import io
 import tempfile

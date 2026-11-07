@@ -103,14 +103,40 @@ def build_sequence(kind, n, hold=None):
     raise ValueError(f'unknown sequence {kind}, choose from {SEQUENCES}')
 
 
-def validate_steps(steps, n):
-    """Static shapes must keep every pair outside the keep-out (with the CBF margin)."""
+FENCE_CLEARANCE = 0.10    # m, every planned target must be this far inside the geofence
+
+
+def validate_steps(steps, n, starts=None):
+    """Before takeoff. Static shapes must keep every pair outside the keep-out (with the
+    CBF margin). With the start spots given, every target of every step must also lie
+    inside the geofence, so a sequence that does not fit (for example the 4-drone line
+    in the small flight box) is refused on the ground instead of tripping the fence."""
     m = arena.CBF_MARGIN
     for s in steps:
         if s.shape is not None:
             d = s.shape.min_pair_metric(arena.R_XY + m, arena.R_Z + m)
             if d <= 1.0:
                 raise Abort(f'shape {s.name} puts two slots too close (ellipsoid distance {d:.2f})')
+    if starts is None:
+        return
+    lo = np.array(arena.fence_min()) + FENCE_CLEARANCE
+    hi = np.array(arena.fence_max()) - FENCE_CLEARANCE
+    lo[2] = 0.0
+    refs = np.array(starts, dtype=float) + np.array([0.0, 0.0, arena.TAKEOFF_HEIGHT])
+    names = [f'd{i}' for i in range(len(refs))]
+    for s in steps:
+        goals = np.array(s.goals(names, refs), dtype=float)
+        check = [goals]
+        if s.shape is not None and getattr(s.shape, 'rate', 0):
+            check += [np.array(s.shape.positions(t)) for t in np.linspace(0.0, 2 * math.pi / s.shape.rate, 24)]
+        for g in check:
+            bad = np.any((g < lo) | (g > hi), axis=1)
+            if bad.any():
+                p = np.round(g[np.argmax(bad)], 2).tolist()
+                raise Abort(f'step {s.name} sends a drone to {p}, outside the geofence '
+                            f'({np.round(lo, 2).tolist()} to {np.round(hi, 2).tolist()}, {FENCE_CLEARANCE} m clearance).'
+                            ' Fly fewer drones or a smaller shape (arena.SHOW_SCALE)')
+        refs = goals
 
 
 # ---- the runner -------------------------------------------------------------------------
@@ -382,7 +408,7 @@ class Mission:
                         raise Abort(f'{self.names[i]} and {self.names[j]} start only {d:.2f} m apart')
             scripted = isinstance(steps, (list, tuple))   # a generator = commands arriving live
             if scripted:
-                validate_steps(steps, len(self.names))
+                validate_steps(steps, len(self.names), starts=starts)
 
             self.state = StateServer(self.names, self.b.now)
             self.t_run0 = self.now()
