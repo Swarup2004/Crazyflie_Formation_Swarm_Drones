@@ -1,0 +1,81 @@
+{
+ "outcome": "completed",
+ "real": true,
+ "use_cbf": true,
+ "drones": [
+  "cf1",
+  "cf2",
+  "cf3",
+  "cf4"
+ ],
+ "duration_s": 31.155922416000067,
+ "steps": [
+  {
+   "step": "line",
+   "plan_ms": 1.5073750000738073,
+   "duration_planned": 4.344103885007262,
+   "assignment": {
+    "cf1": 0,
+    "cf2": 3,
+    "cf3": 1,
+    "cf4": 2
+   },
+   "max_dist": 1.1584277026686032,
+   "arrival": {
+    "cf1": 3.8578745419999905,
+    "cf2": 3.7545432079996317,
+    "cf3": 3.5904023329994743,
+    "cf4": 3.6992721669994353
+   },
+   "all_arrived": true,
+   "arrival_spread": 0.26747220900051616,
+   "transition_time": 3.7545432079996317,
+   "hold_rms_m": 0.04114624281598909,
+   "min_metric": 4.672895842575089
+  }
+ ],
+ "transitions_completed": 1,
+ "min_ellipsoid_metric_measured": 4.672895842575089,
+ "min_metric_pair": [
+  "cf2",
+  "cf4"
+ ],
+ "separation_breaches": 0,
+ "plan_ms_max": 1.5073750000738073,
+ "arrival_spread_max_s": 0.26747220900051616,
+ "hold_rms_max_m": 0.04114624281598909,
+ "telemetry_age_ms": {
+  "mean": 33.11250102993871,
+  "p95": 50.78593289990749,
+  "max": 118.37595799988776
+ },
+ "telemetry_rate_hz": {
+  "cf1": 19.964101582194626,
+  "cf2": 19.964101582194626,
+  "cf3": 19.964101582194626,
+  "cf4": 19.964101582194626
+ },
+ "cbf": {
+  "cycles": 234,
+  "active_cycles": 0,
+  "fallbacks": 0,
+  "solve_ms_mean": 0.37082512996783995,
+  "solve_ms_max": 0.4779580003742012
+ },
+ "safety_events": [],
+ "config": {
+  "R_XY": 0.15,
+  "R_Z": 0.3,
+  "CBF_MARGIN": 0.1,
+  "CBF_GAMMA": 2.0,
+  "V_MAX": 0.5,
+  "A_MAX": 0.6,
+  "LINK_TIMEOUT": 0.3,
+  "FORMATION_TOL": 0.1,
+  "TAKEOFF_HEIGHT": 0.5
+ },
+ "files": {
+  "csv": "/Users/swarup/Edu/Crazyformation/logs/2026-11-29_221942_short_real_cbf.csv",
+  "events": "/Users/swarup/Edu/Crazyformation/logs/2026-11-29_221942_short_real_cbf_events.jsonl"
+ }
+}

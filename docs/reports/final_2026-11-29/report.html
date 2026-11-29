@@ -1,0 +1,215 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Crazyformation Final Project Report</title>
+<style>
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; @bottom-center { content: counter(page); } }
+body { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 9.6pt; line-height: 1.38; color: #1d2433; }
+h1 { font-size: 20pt; margin: 0 0 2mm; color: #14213D; }
+h2 { font-size: 12.5pt; color: #14213D; border-bottom: 1.2px solid #1F5FAE; padding-bottom: 1mm; margin: 5mm 0 2mm; break-after: avoid; }
+h3 { font-size: 10.5pt; color: #1F5FAE; margin: 3.5mm 0 1.2mm; break-after: avoid; }
+p { margin: 0 0 2mm; text-align: justify; }
+ul { margin: 0 0 2mm 5mm; padding-left: 3mm; } li { margin-bottom: 0.6mm; }
+table { border-collapse: collapse; width: 100%; margin: 1.5mm 0 3mm; font-size: 8.3pt; break-inside: auto; }
+th { background: #E6EDF7; text-align: left; font-weight: 600; }
+th, td { border: 0.6px solid #B8C2D3; padding: 1.1mm 1.6mm; vertical-align: top; }
+tr { break-inside: avoid; }
+.meta { font-size: 9pt; color: #4A5568; margin-bottom: 3mm; }
+.meta td { border: none; padding: 0.3mm 3mm 0.3mm 0; font-size: 9pt; }
+.box { background: #F3F6FB; border-left: 3px solid #1F5FAE; padding: 2mm 3mm; margin: 2mm 0 3mm; }
+.eq { font-family: "Courier New", monospace; font-size: 9pt; background: #F5F5F2; padding: 1.2mm 2.5mm; margin: 1mm 0 2mm; }
+figure { margin: 2mm 0 3mm; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; }
+figcaption { font-size: 8.3pt; color: #4A5568; margin-top: 1mm; }
+.pass { color: #12663a; font-weight: 600; } .part { color: #a0520f; font-weight: 600; } .fail { color: #a11d1d; font-weight: 600; }
+.small { font-size: 8.3pt; color: #4A5568; }
+.pb { break-before: page; }
+</style></head><body>
+
+<h1>Crazyformation: Centralised Formation Flight of a Crazyflie Swarm</h1>
+<table class="meta">
+<tr><td><b>Document</b></td><td>Final project report, CF-RPT-002, revision 1.0</td><td><b>Date</b></td><td>29 November 2026</td></tr>
+<tr><td><b>Course</b></td><td>RIS-VII final project (Prof. Sunita)</td><td><b>Client</b></td><td>Prof. Shashank Tamaskar</td></tr>
+<tr><td><b>Author</b></td><td>Swarup Patil</td><td><b>Code</b></td><td><a href="https://github.com/Swarup2004/Crazyflie_Formation_Swarm_Drones">github.com/Swarup2004/Crazyflie_Formation_Swarm_Drones</a></td></tr>
+</table>
+
+<h2>1. Executive summary</h2>
+<p>The client asked for four Crazyflie 2.1 quadrotors, positioned by a Lighthouse system, to communicate through a central system and form shapes without colliding. We delivered a Python ground station that localises the drones in one world frame, commands all of them through a single radio, plans formations with an optimal assignment and synchronised trajectories, and keeps every pair apart with a control barrier function (CBF) filter backed by an independent safety monitor.</p>
+<div class="box">
+<b>Key result.</b> On 29 November 2026 four real drones flew the complete show (line, square, diamond, tetrahedron in 3D, rotating square, line) in 54 s and landed normally, with <b>0 separation breaches</b> (closest pair 3.63, where 1 is the keep-out edge), planning in at most <b>0.42 ms</b>, arrival spread <b>0.05 to 0.54 s</b> and hold error <b>2.2 to 7.5 cm RMS</b>. In simulation the same code passed 80 four-drone runs with 0 collisions and caught 50 of 50 injected faults.<br>
+<b>Open issues.</b> Two drones (cf1, cf3) show an intermittent loss of thrust in flight; cf1 also draws far more current than the others. The safety monitor caught every one of these events and landed the remaining drones within 4 to 11 ms. One of the four base stations is excluded because its mount is loose.
+</div>
+
+<h2>2. Problem statement and scope</h2>
+<p>Problem statement (client): <i>"We have 4 quadrotors (Crazyflie 2.1) and a Lighthouse setup. Using both, make the quadrotors communicate with each other, do the positioning at a central system, and make them form shapes without colliding."</i> We read this as four jobs: (1) localise every drone in one shared frame, (2) communicate through one central station, (3) form 2D and 3D shapes, (4) never collide, with a provable separation method, a geofence and a failsafe. The approach is classical by design: no learning-based planning or control. In scope: ground station software, simulator, Lighthouse calibration, flight tests with up to four drones. Out of scope: onboard firmware control laws (we use the standard Crazyflie controller), outdoor flight.</p>
+
+<h2>3. Requirements and acceptance criteria</h2>
+<table>
+<tr><th style="width:7%">ID</th><th style="width:33%">Requirement</th><th style="width:30%">Acceptance criterion</th><th style="width:30%">Design answer</th></tr>
+<tr><td>FR1</td><td>Localise all drones in one world frame</td><td>4 drones, arena volume, error at floor marks within a few cm</td><td>Lighthouse V2 + onboard EKF, one calibration shared by all drones</td></tr>
+<tr><td>FR2</td><td>Command all drones through one radio</td><td>4 drones, 1 Crazyradio, 1 channel</td><td>Channel 80, 2 Mbit/s, addresses E7E7E7E701 to 04</td></tr>
+<tr><td>FR3</td><td>Live state of every drone at the ground station</td><td>State at most 50 ms old (95th percentile)</td><td>20 Hz telemetry log blocks per drone</td></tr>
+<tr><td>FR4</td><td>Shape library</td><td>At least 4 shapes, 1 of them 3D</td><td>Line, square, diamond, tetrahedron, rotating square; 3-drone set</td></tr>
+<tr><td>FR5</td><td>Assignment and synchronised arrival</td><td>Plan within 100 ms; all arrive within 0.5 s of each other</td><td>Hungarian assignment, common-duration minimum-jerk moves</td></tr>
+<tr><td>FR6</td><td>Separation, geofence, failsafe</td><td>0 keep-out breaches; land all within 300 ms of a fault</td><td>CBF filter, safety monitor, pre-flight checks, stop keys</td></tr>
+</table>
+<p class="small">Non-functional: NFR1 responsiveness (20 Hz loop), NFR2 accuracy (hold within 5 cm RMS), NFR3 safety (layered), NFR4 robustness (fault injection), NFR5 usability (one command per run, typed "yes" before takeoff), NFR6 maintainability (all limits in <code>config/arena.py</code>, same code in simulator and on hardware, automated tests).</p>
+
+<h2>4. System design</h2>
+<h3>4.1 Architecture</h3>
+<figure><img src="../../figures/architecture.png" style="width:80%"><figcaption>Figure 1. Centralised star: one ground station, one radio, each drone with its own onboard estimator and controller.</figcaption></figure>
+<p>The ground station has five modules. The <b>state server</b> keeps the newest position, velocity, battery, Lighthouse status and data age of every drone. The <b>planner</b> chooses slots, assigns drones and builds synchronised moves. The <b>CBF filter</b> corrects the planned velocities each cycle. The <b>safety monitor</b> checks every drone and pair each cycle and lands everyone on any fault. The <b>swarm manager</b> owns all radio traffic. The same planner, CBF and safety code run against a simulator backend or the real drones.</p>
+
+<h3>4.2 Positioning (FR1)</h3>
+<p>Each Lighthouse base station sweeps the room with infrared light planes. The four sensors on each drone's Lighthouse deck time the sweeps, which gives the angles to each station. The drone's extended Kalman filter (EKF) fuses these angles with its IMU into position and velocity, onboard. All drones hold the same station geometry, so they share one world frame (x right, y forward, z up, origin at the floor tape centre). Calibration uses our tool <code>lh_calibrate</code>: one drone is placed on 13 surveyed floor marks and each station pose is solved by least squares. On 29 November the three usable stations (N on channel 1, W on channel 2, new E on channel 3) fitted with a <b>worst error of 5.4 mm</b>; N and W came out within 2 cm of the 10 November solution, so the frame did not move. Before every flight each drone's estimator is reset with the known heading and must (a) settle its position variances and (b) hold its position within the set tolerance for 2 s, or the drone is refused.</p>
+
+<h3>4.3 Communication protocol (FR2, FR3)</h3>
+<table>
+<tr><th style="width:22%">Layer</th><th>Implementation</th></tr>
+<tr><td>Physical</td><td>1 Crazyradio 2.0, channel 80, 2 Mbit/s; one address per drone (E7E7E7E701 to E7E7E7E704)</td></tr>
+<tr><td>Protocol</td><td>CRTP packets through cflib; all drones opened together as one swarm</td></tr>
+<tr><td>Downlink, 20 Hz</td><td>Log blocks: position and velocity estimate, battery voltage, active Lighthouse stations</td></tr>
+<tr><td>Uplink, 20 Hz</td><td>Position setpoint (x, y, z, yaw) to every drone each cycle</td></tr>
+<tr><td>Takeoff, landing</td><td>Onboard high-level commander; land-all goes to every drone in the same cycle</td></tr>
+<tr><td>Link health</td><td>Age of each drone's newest packet; silent for 0.3 s = link lost = land all</td></tr>
+</table>
+<p>Measured on 29 November with four drones: 19.98 Hz telemetry from every drone, link quality 98 to 100 %, data age mean 33 ms, 95th percentile 51 ms.</p>
+
+<h3>4.4 Control split and the closed loop</h3>
+<p>Each drone runs the cascaded PID controller of the Crazyflie firmware (position, velocity, attitude, body rate, motors) at hundreds of Hz on its own estimate, so it never waits for the radio. The ground station runs the coordination loop every 50 ms: (1) snapshot of all drone states, (2) safety monitor first, (3) planner gives the nominal velocity along the synchronised path, (4) CBF filter makes it safe, (5) the reference r moves by u&middot;&Delta;t and the setpoint r + 0.15 s&middot;u is sent to each drone, (6) one log row per drone. The 0.15 s lead tells the drone where it should be a moment from now and removes most of the controller lag on moving targets.</p>
+<div class="eq">u_nom = v_d(t) + K (p_d(t) &minus; r),  K = 2 s&#8315;&sup1;      setpoint = r + 0.15 s &middot; u</div>
+
+<h3>4.5 Path planning (FR4, FR5)</h3>
+<p>For each shape change the planner (1) takes target slots from the shape library, scaled and centred at (0, 0.3, 1.0) m, every slot pair already checked against the keep-out, (2) assigns drones to slots with the Hungarian algorithm, minimising the total squared distance (verified against brute force over all 24 orderings in 50 of 50 cases), and (3) moves every drone in a straight line with a minimum-jerk profile and one common duration T, so all drones leave and arrive together:</p>
+<div class="eq">s(u) = 10u&sup3; &minus; 15u&#8308; + 6u&#8309;,  u = t/T,   T &ge; 1.875 &middot; d_max / v_max,  v_max = 0.5 m/s</div>
+<p>Every planned target must lie at least 10 cm inside the geofence, otherwise the sequence is refused before takeoff. The shape centre was chosen with the Lighthouse coverage model using the real station poses: at (0, 0.3, 1.0) every slot of every four-drone shape has a good fix, with a worst beam crossing angle of 72 degrees.</p>
+
+<h3>4.6 Control barrier function (FR6)</h3>
+<p>Each drone has an ellipsoidal keep-out of 0.15 m horizontally and 0.30 m vertically (larger vertically because of downwash), plus a 0.10 m margin inside the CBF. For every pair (i, j):</p>
+<div class="eq">h_ij = (r_i &minus; r_j)&#7488; W (r_i &minus; r_j) &minus; 1 &ge; 0,   W = diag(1/a&sup2;, 1/a&sup2;, 1/c&sup2;)<br>
+CBF condition: dh_ij/dt &ge; &minus;&gamma; h_ij,  &gamma; = 2 s&#8315;&sup1;   (linear in u)<br>
+QP: min &Sigma; &Vert;u_i &minus; u_nom,i&Vert;&sup2;  subject to all pair and geofence conditions, |u| &le; 0.5 m/s</div>
+<p>If every h starts non-negative, the condition keeps it non-negative for all time (forward invariance). u = 0 always satisfies every condition, so the QP is always feasible; if the solver fails, the filter commands hold (u = 0). The QP changes the plan as little as possible, so it is idle unless two drones would get close. On hardware it solved in 0.34 ms on average (0.64 ms worst). Switching it off gives the baseline required by the problem statement (Section 7.3).</p>
+
+<h3>4.7 Safety protocol (FR6)</h3>
+<table>
+<tr><th style="width:18%">Layer</th><th style="width:54%">Checks and thresholds</th><th>Action</th></tr>
+<tr><td>1. Pre-flight</td><td>Radio link; battery at least 3.4 V at rest; Lighthouse deck; at least 2 stations in use; estimator settled; start spacing at least 0.5 m; inside the geofence; whole planned sequence inside the geofence</td><td>Refuse takeoff, name the drone and reason</td></tr>
+<tr><td>2. Operator confirm</td><td>Operator types "yes" after the checks; nothing spins before</td><td>Abort if not confirmed</td></tr>
+<tr><td>3. CBF filter</td><td>Every pair keeps h &ge; 0; references stay inside the geofence</td><td>Bend the moves, every cycle</td></tr>
+<tr><td>4. Safety monitor</td><td>Pair inside keep-out; outside geofence; link silent 0.3 s; battery below 3.2 V for 10 samples; no station 0.5 s; position jump over 0.25 m; over 0.30 m from setpoint for 0.3 s</td><td>Land all, same 50 ms cycle; red LED on the faulty drone</td></tr>
+<tr><td>5. Operator keys</td><td>SPACE or L: land all. K: cut all motors. Ctrl+C: land all. <code>land_now</code>: reconnect and land a drone whose link died</td><td>Immediate</td></tr>
+</table>
+
+<h2>5. Design changes since the mid-term</h2>
+<table>
+<tr><th style="width:38%">Finding</th><th>Change</th></tr>
+<tr><td>Arrival spread 0.55 s in the simulation reference</td><td>0.15 s setpoint lead on moving references</td></tr>
+<tr><td>Default yaw 0 turned drones on takeoff</td><td>One nose heading (yaw 90 degrees) for estimator reset, takeoff, moves and landing</td></tr>
+<tr><td>A station straight ahead of the nose is received poorly</td><td>Pre-flight station check; start marks chosen per drone; restart clears it</td></tr>
+<tr><td>Only 2 of 4 stations mounted (until 29 Nov)</td><td>Configurable flight box; now 3.6 &times; 3.0 &times; 2.0 m with 3 stations</td></tr>
+<tr><td>Battery sag up to 0.86 V under load</td><td>3.4 V takeoff and 3.2 V in-flight limits, a battery-check switch, <code>charge_check</code> tool</td></tr>
+<tr><td>Drone with a dead link keeps hovering</td><td><code>land_now</code> reconnect-and-land tool</td></tr>
+<tr><td>cfclient geometry wizard stalls on our firmware</td><td>Own least-squares calibration over 13 floor marks</td></tr>
+<tr><td>Falls from 1.2 m in flight tests</td><td>Show lowered to 1.0 m centre, shifted 0.3 m to the best-covered area; short low demo sequences</td></tr>
+<tr><td>Drones hard to see on video</td><td>Front red LEDs blink in flight (filming option); dark otherwise</td></tr>
+</table>
+
+<h2>6. Verification and validation</h2>
+<h3>6.1 Approach</h3>
+<p>We followed a V-model. Module design is verified by unit tests, the architecture by integration tests in the simulator with four drones and realistic Lighthouse noise and packet loss, and the requirements by flight tests climbing a test ladder: simulation, radio bench, 1 drone, 2, 3, then 4 drones and the final show. Validation asks whether the delivered system does what the client asked: four drones forming shapes without collisions, decided centrally. Every run writes a timestamped CSV, an events file and a summary, which are the evidence below.</p>
+<h3>6.2 Acceptance test results</h3>
+<table>
+<tr><th style="width:6%">ID</th><th style="width:27%">Test procedure</th><th style="width:20%">Criterion</th><th style="width:33%">Result</th><th style="width:14%">Verdict</th></tr>
+<tr><td>AT1</td><td>Unit test suite (<code>python -m unittest discover -s tests</code>)</td><td>All pass</td><td>64 of 64 pass</td><td class="pass">Pass</td></tr>
+<tr><td>AT2</td><td>Calibration on 13 floor marks, then read back from every drone</td><td>Fit within 20 mm; identical on all</td><td>Worst 5.4 mm; geometry verified on all 4 drones</td><td class="pass">Pass</td></tr>
+<tr><td>AT3</td><td>FR1: localise 4 drones in arena volume</td><td>4 drones, arena volume</td><td>4 drones in one frame; flight box 3.6 &times; 3.0 &times; 2.0 m with 3 of 4 stations</td><td class="part">Partly met</td></tr>
+<tr><td>AT4</td><td>FR2: 4-drone show on one radio</td><td>4 drones, 1 radio</td><td>4 drones, 1 radio, 19.98 Hz each</td><td class="pass">Pass</td></tr>
+<tr><td>AT5</td><td>FR3: data age in flight</td><td>p95 &le; 50 ms</td><td>p95 51 ms, mean 33 ms</td><td class="part">Marginal</td></tr>
+<tr><td>AT6</td><td>FR4: shape library on hardware</td><td>&ge; 4 shapes, 1 in 3D</td><td>6 formations incl. tetrahedron (top at 1.68 m)</td><td class="pass">Pass</td></tr>
+<tr><td>AT7</td><td>FR5: planning time</td><td>&le; 100 ms</td><td>0.42 ms worst (hardware); 0.31 ms worst over 80 sim runs</td><td class="pass">Pass</td></tr>
+<tr><td>AT8</td><td>FR5: arrival spread</td><td>&le; 0.5 s every transition</td><td>5 of 6 transitions; first line 0.54 s</td><td class="part">Partly met</td></tr>
+<tr><td>AT9</td><td>FR6: separation over whole show</td><td>0 breaches</td><td>0 breaches, closest pair 3.63 (hardware); 1.99 worst over 80 sim runs</td><td class="pass">Pass</td></tr>
+<tr><td>AT10</td><td>FR6: fault to land-all time</td><td>&le; 300 ms</td><td>4 to 11 ms in every real event; same cycle in sim</td><td class="pass">Pass</td></tr>
+<tr><td>AT11</td><td>Fault injection: link, battery, flyaway, jump, Lighthouse loss</td><td>All detected by the right check</td><td>50 of 50 in sim; real battery, jump, geofence events caught</td><td class="pass">Pass</td></tr>
+<tr><td>AT12</td><td>NFR2: hold accuracy</td><td>&le; 5 cm RMS</td><td>4 of 6 shapes; line 6.0 cm, rotating square 7.5 cm</td><td class="part">Partly met</td></tr>
+<tr><td>AT13</td><td>R5: CBF against baseline (crossing test, sim)</td><td>CBF &ge; 1, baseline reported</td><td>CBF 1.99; baseline 0.33 (breach, run stopped)</td><td class="pass">Pass</td></tr>
+<tr><td>AT14</td><td>Endurance: full show without a safety stop</td><td>Completes with normal limits</td><td>Completed once with land-all at 3.0 V; stops early at 3.2 V because of cf1</td><td class="part">Partly met</td></tr>
+</table>
+<p><b>Validation.</b> The client's need is met: four drones, positioned by the Lighthouse system and coordinated by one central station, formed six formations including a 3D shape and landed, with no pair ever inside its keep-out. The partly met items concern margins (data age, arrival on one transition, hold on two shapes) and hardware reliability, not the method.</p>
+
+<h2>7. Flight results</h2>
+<h3>7.1 Four-drone show, 29 November 2026</h3>
+<table>
+<tr><th>Formation</th><th>Planned move T [s]</th><th>Arrival spread [s]</th><th>Hold RMS [cm]</th><th>Closest pair</th><th>Plan [ms]</th></tr>
+<tr><td>Line</td><td>5.2</td><td>0.54</td><td>6.0</td><td>4.68</td><td>0.31</td></tr>
+<tr><td>Square</td><td>4.2</td><td>0.05</td><td>2.2</td><td>4.70</td><td>0.16</td></tr>
+<tr><td>Diamond</td><td>2.4</td><td>0.10</td><td>2.5</td><td>5.55</td><td>0.17</td></tr>
+<tr><td>Tetrahedron (3D)</td><td>3.8</td><td>0.22</td><td>3.7</td><td>3.63</td><td>0.42</td></tr>
+<tr><td>Rotating square</td><td>3.5</td><td>0.11</td><td>7.5</td><td>3.76</td><td>0.20</td></tr>
+<tr><td>Line</td><td>3.2</td><td>0.16</td><td>2.4</td><td>5.74</td><td>0.14</td></tr>
+</table>
+<figure><img src="fig_flight_paths.png" style="width:92%"><figcaption>Figure 2. Measured paths of the four drones in the complete show (top and side view). The tetrahedron apex reached 1.68 m.</figcaption></figure>
+<figure><img src="fig_flight_timeline.png" style="width:92%"><figcaption>Figure 3. Closest pair over the flight (never near the keep-out edge of 1) and battery voltages. cf1 runs about 0.3 V below the other drones under the same load.</figcaption></figure>
+<p>The CBF was never active during this show: the assignment and the synchronised straight-line moves kept every pair far apart on their own, which is the intended behaviour. Its effect is shown in the crossing test below.</p>
+
+<h3>7.2 Three-drone results</h3>
+<p>Earlier campaigns with three drones and two stations flew the 3-drone show (line, triangle, vertical triangle, rotating triangle, line) on 9 November with 0 breaches, closest pair 2.89, arrival spread 0.22 s and worst hold 7.0 cm, and the short low demo on 20 November with arrival 0.21 s and triangle hold 2.0 cm.</p>
+
+<h3>7.3 CBF against the baseline</h3>
+<figure><img src="../../figures/sim_cross_compare.png" style="width:72%"><figcaption>Figure 4. Crossing test in simulation, same transitions with and without the CBF. Baseline: the closest pair drops to 0.33 and the run is stopped. CBF on: it stays at about 2.</figcaption></figure>
+
+<h2>8. Fault analysis</h2>
+<h3>8.1 Incident log</h3>
+<table>
+<tr><th style="width:14%">Date</th><th style="width:22%">Event</th><th style="width:34%">Evidence</th><th>Response and outcome</th></tr>
+<tr><td>8 to 10 Nov</td><td>Lost lift: cf2 (0.7 m), cf3, cf1 (1 m)</td><td>Thrust at maximum, motors split, near free fall; battery normal</td><td>Drones inspected, solo hovers passed; placed on probation</td></tr>
+<tr><td>9 Nov</td><td>Radio link lost on cf2 in flight</td><td>No telemetry; drone kept hovering</td><td>Monitor landed the others; <code>land_now</code> landed cf2; tool added</td></tr>
+<tr><td>9, 20, 29 Nov</td><td>Battery land-all (5 runs)</td><td>cf1 sags to 3.07 to 3.19 V; others stay above 3.3 V</td><td>All landed normally within 4 to 11 ms</td></tr>
+<tr><td>10, 20 Nov</td><td>Station ahead of nose received poorly</td><td>Both stations in 25 of 101 readings (nose at LH1) vs 92 of 101 (side on)</td><td>Pre-flight refused the drone; restart or 10 cm move fixed it</td></tr>
+<tr><td>20 Nov</td><td>Lost lift: cf1 three times, cf2 once</td><td>Voltage rises while falling; link 98 to 100 %; no drone above in 2 cases</td><td>Jump, geofence or tracking check landed the rest each time</td></tr>
+<tr><td>29 Nov</td><td>New base stations both on channel 1</td><td>Drones heard only channels 1 and 2; sweeps corrupted</td><td>Set to channels 3 and 4 over USB serial, saved, read back</td></tr>
+<tr><td>29 Nov</td><td>S station mount loose</td><td>Station moves</td><td>Unplugged and excluded; calibrated with 3 stations</td></tr>
+<tr><td>29 Nov</td><td>New deck on cf2 heard nothing</td><td>Console: bitstream CRC 952E7A01 FAIL, FPGA not booted</td><td>Flashed official deck bitstream V6 (CRC 112BC794): PASS</td></tr>
+<tr><td>29 Nov</td><td>Lost lift: cf1 once, cf3 twice</td><td>cf3 at a healthy 3.44 to 3.64 V; voltage rises while falling</td><td>Monitor landed the others every time; complete show flown afterwards</td></tr>
+</table>
+
+<h3>8.2 Failure mode and effects analysis</h3>
+<table>
+<tr><th style="width:15%">Failure mode</th><th style="width:15%">Effect</th><th style="width:19%">Likely cause</th><th style="width:17%">Detection</th><th style="width:7%">Sev.</th><th style="width:27%">Mitigation and status</th></tr>
+<tr><td>Loss of thrust in flight</td><td>Drone falls; others must land</td><td>Worn motor or loose prop (cf1, cf3)</td><td>Jump, geofence, tracking checks</td><td>High</td><td>Lower show (1.0 m centre). cf1 props replaced, no change in current: replace motors on cf1 and cf3. <span class="part">Open</span></td></tr>
+<tr><td>Excess current draw</td><td>Early battery land-all</td><td>cf1 motor or battery wear</td><td>3.2 V monitor, 10 samples</td><td>Med</td><td>Fresh batteries, shorter holds, motor swap. <span class="part">Open</span></td></tr>
+<tr><td>Radio link loss</td><td>Drone hovers without commands</td><td>Interference, range</td><td>0.3 s link timeout</td><td>High</td><td>Land all; <code>land_now</code>. Firmware-side timeout not used. <span class="part">Residual</span></td></tr>
+<tr><td>Weak Lighthouse fix</td><td>Position error, drift</td><td>Station ahead of nose, blocking</td><td>Pre-flight station count; no-station check 0.5 s</td><td>Med</td><td>3 stations, coverage-based shape centre, restart. <span class="pass">Mitigated</span></td></tr>
+<tr><td>Station channel clash</td><td>Corrupted sweeps</td><td>Factory channel 1 on new units</td><td>Received-channel check</td><td>Med</td><td>Channels set and saved. <span class="pass">Closed</span></td></tr>
+<tr><td>Deck firmware mismatch</td><td>No positioning</td><td>New deck with old bitstream</td><td>Console CRC check</td><td>Med</td><td>Flash deck bitstream for every new deck. <span class="pass">Closed</span></td></tr>
+<tr><td>Station moved</td><td>Whole frame shifts</td><td>Loose mount</td><td>Calibration check on marks</td><td>High</td><td>S station excluded until fixed. <span class="part">Open</span></td></tr>
+<tr><td>Pair too close</td><td>Collision</td><td>Planner, tracking error</td><td>CBF + monitor keep-out</td><td>High</td><td>0 breaches in all flights and 80 sim runs. <span class="pass">Mitigated</span></td></tr>
+<tr><td>Mixed chip firmware on cf4</td><td>Unknown</td><td>Only main processor updated</td><td>Protocol version check</td><td>Low</td><td>Flew normally; update radio chip later. <span class="part">Residual</span></td></tr>
+</table>
+
+<h3>8.3 Root cause of the in-flight falls</h3>
+<p>Ten loss-of-thrust events were recorded on the same drones between 8 and 29 November. In every logged case the drone was tracking its setpoint well, then drifted, sank and dropped close to free fall, and its battery voltage <i>rose</i> while it fell, meaning the motors suddenly drew less current. The logs rule out the radio (link quality 98 to 100 %, data under 50 ms old before each event), a flat battery (cf3 fell at 3.44 V and 3.64 V), the planner (the drone was holding a fixed point) and downwash (in four events no drone was above the faller). What remains points to the drones' propulsion: one motor or propeller losing grip or power. cf1 also draws about 0.3 V more sag than the others, and new propellers did not change it, which points to a worn motor. The system response was correct every time: the independent checks detected the event and landed the others within milliseconds. The corrective action is a motor replacement on cf1 and cf3 and a motor test before each campaign.</p>
+
+<h2>9. Limitations and future work</h2>
+<ul>
+<li><b>Hardware reliability:</b> replace motors on cf1 and cf3; add a pre-flight motor current check to catch a weak motor on the ground.</li>
+<li><b>Fourth base station:</b> fix the S mount, recalibrate with four stations and open the full arena volume (FR1).</li>
+<li><b>Margins:</b> raise telemetry to 40 Hz to bring data age well under 50 ms; tune the lead and hold gains for the first line and the rotating square.</li>
+<li><b>Link loss:</b> enable the onboard commander timeout so a drone that loses its link lands by itself.</li>
+<li><b>Repeatability:</b> five repeated full shows with 10 s holds for statistically meaningful accuracy numbers.</li>
+</ul>
+
+<h2>10. Conclusion</h2>
+<p>Crazyformation meets the client brief. Four drones are localised in one Lighthouse frame, commanded through one central station and radio, and fly a six-formation show including a 3D tetrahedron with synchronised arrival and zero separation breaches. The CBF gives separation by construction, and the layered safety protocol caught every fault seen in testing, real or injected. The remaining issues are hardware wear on two drones, one loose station mount and small margins on three metrics, all with a defined corrective action.</p>
+
+<h2>Appendix A. Operating summary and evidence</h2>
+<table>
+<tr><th style="width:38%">Task</th><th>Command (from the repo root, conda env "crazyformation")</th></tr>
+<tr><td>Unit tests</td><td><code>python -m unittest discover -s tests</code></td></tr>
+<tr><td>Check all drones (nothing flies)</td><td><code>python -m scripts.swarm_check</code>, <code>python -m scripts.charge_check</code></td></tr>
+<tr><td>Calibrate stations</td><td><code>python -m scripts.lh_calibrate calibrate --uri cf3 --points "..."</code>, then <code>scripts.lh_copy_geometry --src cf3</code></td></tr>
+<tr><td>Four-drone show</td><td><code>python -m scripts.run_show --real --only cf1 cf2 cf3 cf4 --sequence show --hold 2</code></td></tr>
+<tr><td>Simulation, baseline, faults</td><td><code>--sim</code>, <code>--no-cbf</code>, <code>--inject link:cf2@25</code></td></tr>
+</table>
+<p class="small">Repository: <a href="https://github.com/Swarup2004/Crazyflie_Formation_Swarm_Drones">https://github.com/Swarup2004/Crazyflie_Formation_Swarm_Drones</a>. Evidence: complete show <code>logs/2026-11-29_225207_show_real_cbf</code>; first 4-drone flight <code>logs/2026-11-29_221942_short_real_cbf</code>; calibration samples <code>config/calib_samples.json</code>; verification plan <code>docs/VV_PLAN.md</code>; hardware history <code>~/Edu/lab_shared/LAB_STATE.md</code>; simulation videos <code>docs/videos/</code>.</p>
+</body></html>

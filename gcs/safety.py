@@ -94,7 +94,7 @@ class SafetyMonitor:
                     out.append(Violation('tracking', (n,), err,
                                          f'{n}: {err:.2f} m from its setpoint, not following commands', LAND))
             if s.vbat is not None:
-                low = s.vbat < arena.VBAT_FLIGHT_MIN
+                low = getattr(arena, 'BATTERY_CHECKS', True) and s.vbat < arena.VBAT_FLIGHT_MIN
                 self._low_count[n] = self._low_count.get(n, 0) + 1 if low else 0
                 if self._low_count[n] >= self.low_battery_samples:
                     out.append(Violation('battery', (n,), s.vbat, f'{n}: battery {s.vbat:.2f} V', LAND))

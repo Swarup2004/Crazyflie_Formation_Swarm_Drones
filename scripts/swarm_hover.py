@@ -25,7 +25,7 @@ import time
 import cflib.crtp
 
 from scripts import cf_common as dc
-from config import drones
+from config import arena, drones
 from scripts.flight_log import FlightLog
 from scripts.swarm_check import close_all, connect_all
 
@@ -173,7 +173,7 @@ def fly(ready, abort, height, hover_s):
         print(f'-> all take off to {height:.2f} m')
         for f in ready:
             f.mark('takeoff', f.target(0, 0, height))
-            f.hl.takeoff(f.target(0, 0, height)[2], 2.0)
+            f.hl.takeoff(f.target(0, 0, height)[2], 2.0, yaw=arena.NOSE_YAW_RAD)
         wait(2.5)
         print(f'-> all hover for {hover_s:.0f}s')
         for f in ready:
@@ -182,13 +182,13 @@ def fly(ready, abort, height, hover_s):
         print('-> all land on their start spots')
         for f in ready:
             f.mark('land', f.start)
-            f.hl.land(f.start[2], 2.5)
+            f.hl.land(f.start[2], 2.5, yaw=arena.NOSE_YAW_RAD)
         time.sleep(3.0)
     except BaseException as e:
         print(f'\n!! {type(e).__name__}: {e} -> ALL landing now  (Ctrl+C AGAIN = cut all motors)')
         try:
             for f in ready:
-                f.hl.land(f.start[2], 2.5)
+                f.hl.land(f.start[2], 2.5, yaw=arena.NOSE_YAW_RAD)
             time.sleep(3.0)
         except KeyboardInterrupt:
             for f in ready:

@@ -1,0 +1,5 @@
+{"t": 1.011, "event": "start", "names": ["cf1", "cf2", "cf3", "cf4"], "use_cbf": true, "real": true, "steps": ["line"]}
+{"t": 14.835, "event": "takeoff", "height": 0.5}
+{"t": 17.879, "event": "plan", "step": "line", "plan_ms": 1.5073750000738073, "assign_ms": 1.36762500005716, "cost": 3.360766237695844, "duration": 4.344103885007262, "max_dist": 1.1584277026686032, "order": [0, 3, 1, 2]}
+{"t": 27.368, "event": "step_done", "step": "line", "plan_ms": 1.5073750000738073, "duration_planned": 4.344103885007262, "assignment": {"cf1": 0, "cf2": 3, "cf3": 1, "cf4": 2}, "max_dist": 1.1584277026686032, "arrival": {"cf1": 3.8578745419999905, "cf2": 3.7545432079996317, "cf3": 3.5904023329994743, "cf4": 3.6992721669994353}, "all_arrived": true, "arrival_spread": 0.26747220900051616, "transition_time": 3.7545432079996317, "hold_rms_m": 0.04114624281598909, "min_metric": 4.672895842575089}
+{"t": 27.373, "event": "land_all", "reason": "sequence finished", "duration": 2.7533333333333334, "response_ms": null}

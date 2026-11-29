@@ -7,6 +7,8 @@ import cflib.crtp
 from cflib.crazyflie.log import LogConfig
 from cflib.crazyflie.syncLogger import SyncLogger
 
+from config import arena
+
 DEFAULT_URI = 'radio://0/80/2M/E7E7E7E7E7'
 
 # Repo folders, so scripts work from any working directory.
@@ -143,6 +145,8 @@ def reset_and_wait_for_estimator(scf, timeout=20.0, still_cm=1.5, still_s=2.0):
         # 1 = sweep angles fed into the Kalman filter; works with a single base
         # station (0 = crossing beam needs two).
         cf.param.set_value('lighthouse.method', '1')
+    # The estimator starts from this heading. Left at 0 it would believe the nose is along +x.
+    cf.param.set_value('kalman.initialYaw', str(arena.NOSE_YAW_RAD))
     time.sleep(0.1)
     cf.param.set_value('kalman.resetEstimation', '1')
     time.sleep(0.1)

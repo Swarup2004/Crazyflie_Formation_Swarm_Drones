@@ -64,6 +64,9 @@ class SwarmBackend:
     def emergency_stop(self, names):
         raise NotImplementedError
 
+    def set_leds(self, modes):
+        """modes: {name: 'quiet' | 'fault' | 'normal' | 'show'}. Optional, purely a visual aid."""
+
     def close(self):
         pass
 
@@ -99,6 +102,7 @@ class CrazyflieSwarm(SwarmBackend):
         self.names = []
         self.starts = {}
         self._confs = []
+        self._led_modes = {}
         self._t0 = time.monotonic()
 
     def now(self):
@@ -122,12 +126,12 @@ class CrazyflieSwarm(SwarmBackend):
         if not (dc.has_param(cf, 'deck.bcLighthouse4') and int(cf.param.get_value('deck.bcLighthouse4')) == 1):
             return 'no Lighthouse deck'
         vbat = dc.battery_voltage(scf)
-        if vbat is None or vbat < arena.VBAT_TAKEOFF_MIN:
+        if getattr(arena, 'BATTERY_CHECKS', True) and (vbat is None or vbat < arena.VBAT_TAKEOFF_MIN):
             return f'battery low ({vbat} V, need {arena.VBAT_TAKEOFF_MIN} V)'
         active = dc.lighthouse_status(scf)['active']
         if len(active) < arena.MIN_BASE_STATIONS:
             return f'uses base stations {active}, need {arena.MIN_BASE_STATIONS} (geometry written?)'
-        if not dc.reset_and_wait_for_estimator(scf):
+        if not dc.reset_and_wait_for_estimator(scf, still_cm=arena.SETTLE_STILL_CM):
             return 'position estimate not settled'
         x, y, z = dc.current_position(scf)
         lo, hi = arena.fence_min(), arena.fence_max()
@@ -193,18 +197,19 @@ class CrazyflieSwarm(SwarmBackend):
 
     def takeoff(self, names, height, duration):
         for n in names:
-            self.links[n].cf.high_level_commander.takeoff(self.starts[n][2] + height, duration)
+            self.links[n].cf.high_level_commander.takeoff(self.starts[n][2] + height, duration,
+                                                          yaw=arena.NOSE_YAW_RAD)
 
     def send_setpoints(self, refs):
         for n, (x, y, z) in refs.items():
-            self.links[n].cf.commander.send_position_setpoint(float(x), float(y), float(z), 0.0)
+            self.links[n].cf.commander.send_position_setpoint(float(x), float(y), float(z), arena.NOSE_YAW_DEG)
 
     def land(self, names, duration):
         for n in names:
             cf = self.links[n].cf
             try:
                 cf.commander.send_notify_setpoint_stop()
-                cf.high_level_commander.land(self.starts[n][2], duration)
+                cf.high_level_commander.land(self.starts[n][2], duration, yaw=arena.NOSE_YAW_RAD)
             except Exception:
                 pass                     # a lost link must not stop the others from landing
 
@@ -215,7 +220,21 @@ class CrazyflieSwarm(SwarmBackend):
             except Exception:
                 pass
 
+    def set_leds(self, modes):
+        values = {'quiet': arena.LED_QUIET, 'fault': arena.LED_FAULT, 'normal': arena.LED_NORMAL,
+                  'show': arena.LED_SHOW}
+        for n, mode in modes.items():
+            try:
+                cf = self.links[n].cf
+                if dc.has_param(cf, 'led.bitmask'):
+                    cf.param.set_value('led.bitmask', str(values[mode]))
+                    self._led_modes[n] = mode
+            except Exception:
+                pass                     # an LED must never get in the way of anything else
+
     def close(self):
+        # A fault light stays on after the run, so you can see which drone it was.
+        self.set_leds({n: 'normal' for n in self.names if self._led_modes.get(n) == 'quiet'})
         for c in self._confs:
             try:
                 c.stop()
@@ -276,6 +295,9 @@ class GroundOnly(SwarmBackend):
 
     def emergency_stop(self, names):
         self.swallowed['emergency_stop'] += 1
+
+    def set_leds(self, modes):
+        self.inner.set_leds(modes)       # LEDs cannot spin a motor, so these do go out
 
     def close(self):
         self.inner.close()

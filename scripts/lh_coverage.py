@@ -74,7 +74,7 @@ def figure(model, path):
     handles = [plt.Rectangle((0, 0), 1, 1, color=cmap(i)) for i in range(4)]
     fig.legend(handles, ['good fix (2+ confident, crossing 30 deg+)', 'weak fix (2+ usable)', 'one base station',
                          'none'], loc='lower center', ncol=4, bbox_to_anchor=(0.5, -0.06), frameon=False)
-    fig.suptitle(f'Lighthouse coverage, {len(lighthouse.configured())} base stations (squares, planned poses at 3.2 m; dashed = geofence)',
+    fig.suptitle(f'Lighthouse coverage, {len(lighthouse.configured())} base stations (squares; dashed = geofence)',
                  fontsize=12)
     fig.savefig(path, dpi=150, bbox_inches='tight')
     plt.close(fig)
@@ -95,8 +95,10 @@ def main():
     planned = '(PLANNED poses)' if lighthouse.planned_only() else '(measured poses)'
     print(f'Base stations {planned}:')
     for bs in lighthouse.configured():
-        print(f"  ch {bs['channel']}  {bs.get('wall', '')}  at {bs['position']}  facing {bs['yaw_deg']:+.0f} deg, "
-              f"tilt {bs['tilt_down_deg']:.0f} deg down")
+        r = np.array(lighthouse.rotation_matrix(bs))
+        print(f"  ch {bs['channel']}  {bs.get('wall', '')}  at {bs['position']}  facing "
+              f"{np.degrees(np.arctan2(r[1, 0], r[0, 0])):+.0f} deg, "
+              f"tilt {np.degrees(-np.arcsin(np.clip(r[2, 0], -1, 1))):.0f} deg down")
     print(f'\nFlight volume inside the geofence, floor to {arena.fence_max()[2]:.1f} m ({n} points):')
     for k in LEVELS:
         print(f'  {k:<7} {stats[k]:5.1f} %')

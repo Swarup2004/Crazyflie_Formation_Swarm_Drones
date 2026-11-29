@@ -1,4 +1,6 @@
-"""Set the Lighthouse geometry with a SINGLE base station.
+"""OLD AXES: this tool makes the nose +x. Do not use it with the 9 Nov axes, use lh_calibrate.
+
+Set the Lighthouse geometry with a SINGLE base station.
 
 The geometry wizard in this cfclient version ("Start Set Up") needs two base
 stations in every sample, so it can't be used with one. This script uses the

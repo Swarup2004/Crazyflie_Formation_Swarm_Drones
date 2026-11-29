@@ -1,6 +1,6 @@
 """Lighthouse trajectory demo: take off, move right, move left, return to the
 start point and land - all using the Lighthouse position estimate.
-Works with ONE base station (default) or two (--min-bs 2).
+Needs two base stations by default (--min-bs 1 allows one). Asks for a typed yes first.
 
     python -m scripts.fly_one                      # defaults: 0.5 m height, 0.3 m sideways
     python -m scripts.fly_one --height 0.5 --dist 0.4
@@ -10,9 +10,8 @@ Ctrl+C at any time -> the drone lands where it is.
 If the position estimate leaves a safety box around the start point, or jumps
 (e.g. the base station gets bumped), it also lands.
 
-Directions use the Lighthouse world frame set by scripts/lh_geometry_1bs.py: +x is where
-the drone's nose pointed during setup (at the base station), so RIGHT/LEFT are the
-drone's right/left seen from behind it.
+Directions use the world frame: +y is forward along the nose and +x is the drone's right,
+so RIGHT/LEFT are the drone's right/left seen from behind it. Start with the nose along +y.
 """
 import argparse
 import math
@@ -23,6 +22,7 @@ import time
 from cflib.crazyflie import Crazyflie
 from cflib.crazyflie.syncCrazyflie import SyncCrazyflie
 
+from config import arena
 from scripts import cf_common as dc
 from scripts.flight_log import FlightLog
 
@@ -43,7 +43,7 @@ def main():
     ap.add_argument('--height', type=float, default=0.5, help='flight height above start [m]')
     ap.add_argument('--dist', type=float, default=0.3, help='sideways distance [m]')
     ap.add_argument('--square', action='store_true', help='also fly a square before landing')
-    ap.add_argument('--min-bs', type=int, default=1, help='base stations required to fly')
+    ap.add_argument('--min-bs', type=int, default=2, help='base stations required to fly')
     args = ap.parse_args()
     if args.dist > FENCE_XY - 0.2 or args.height > FENCE_Z - 0.3:
         sys.exit(f'Keep --dist <= {FENCE_XY - 0.2:.1f} and --height <= {FENCE_Z - 0.3:.1f}')
@@ -80,6 +80,8 @@ def main():
                      '       The position estimate is broken. Power-cycle the Crazyflie (off/on),\n'
                      '       put it at the start spot and run again.')
         h = z0 + args.height
+        if input(f'\nFly up to {args.height:.2f} m, {args.dist:.2f} m right and left? Type yes to fly: ').strip().lower() != 'yes':
+            sys.exit('Nothing flown.')
 
         # ---- Logging + geofence -----------------------------------------------
         # Records time, Lighthouse position and the planned setpoint (flight_log.py)
@@ -105,7 +107,7 @@ def main():
             dur = max(1.5, math.dist(target, current) / SPEED)
             print(f'-> {label:<16} x={target[0]:+.2f} y={target[1]:+.2f} z={target[2]:.2f}  ({dur:.1f}s)')
             flog.mark(label, target)
-            hl.go_to(*target, yaw=0.0, duration_s=dur, relative=False)
+            hl.go_to(*target, yaw=arena.NOSE_YAW_RAD, duration_s=dur, relative=False)
             wait(dur + 0.5)
             return target
 
@@ -119,26 +121,26 @@ def main():
         try:
             print(f'-> take off to {args.height:.2f} m')
             flog.mark('takeoff', (x0, y0, h))
-            hl.takeoff(h, 2.0)
+            hl.takeoff(h, 2.0, yaw=arena.NOSE_YAW_RAD)
             wait(2.5)
             pos = (x0, y0, h)
-            pos = go((x0, y0 - args.dist, h), pos, 'RIGHT')
-            pos = go((x0, y0 + args.dist, h), pos, 'LEFT')
+            pos = go((x0 + args.dist, y0, h), pos, 'RIGHT')
+            pos = go((x0 - args.dist, y0, h), pos, 'LEFT')
             pos = go((x0, y0, h), pos, 'back to centre')
             if args.square:
                 d = args.dist
-                for label, (dx, dy) in [('square: forward', (d, 0)), ('square: left', (d, d)),
-                                        ('square: back', (0, d)), ('square: home', (0, 0))]:
+                for label, (dx, dy) in [('square: forward', (0, d)), ('square: left', (-d, d)),
+                                        ('square: back', (-d, 0)), ('square: home', (0, 0))]:
                     pos = go((x0 + dx, y0 + dy, h), pos, label)
             print('-> land at start point')
             flog.mark('land', (x0, y0, z0))
-            hl.land(z0, 2.5)
+            hl.land(z0, 2.5, yaw=arena.NOSE_YAW_RAD)
             time.sleep(3.0)
         except BaseException as e:  # Ctrl+C, geofence, or any error: land, don't drop
             print(f'\n!! {type(e).__name__}: {e} -> landing now  (Ctrl+C AGAIN = cut motors)')
             try:
                 flog.mark('abort-land', (track[-1][0], track[-1][1], z0) if track else (x0, y0, z0))
-                hl.land(z0, 2.5)
+                hl.land(z0, 2.5, yaw=arena.NOSE_YAW_RAD)
                 time.sleep(3.0)
             except KeyboardInterrupt:
                 # Second Ctrl+C: the landing itself looks wrong -> drop it. From < 1 m

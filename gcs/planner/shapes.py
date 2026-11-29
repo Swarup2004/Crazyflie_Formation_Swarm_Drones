@@ -3,7 +3,8 @@ square (dynamic formation).
 
 A shape is a set of slots s_k defined around the origin. The commanded formation
 is c + k R s_k (centre c, scale k, yaw rotation R), as in the problem statement.
-Shapes for N != 4 drones: line works for any N, the others need exactly 4.
+Shapes for N != 4 drones: line works for any N. With 3 drones (while only 3 are
+flyable): triangle, vertical triangle (3D) and a rotating triangle. The others need 4.
 """
 import math
 
@@ -40,14 +41,31 @@ def _tetrahedron(n):
     return np.array(base + [[0, 0, 3 * h / 4]], dtype=float)
 
 
+def _triangle(n):
+    # Equilateral, side 1, centroid at the origin, flat.
+    _need(n, 3, 'triangle')
+    r = 1 / math.sqrt(3)
+    return np.array([[r * math.cos(a), r * math.sin(a), 0] for a in (0, 2 * math.pi / 3, 4 * math.pi / 3)])
+
+
+def _vertical_triangle(n):
+    # Equilateral, side 1, standing in the x-z plane (the 3D shape for 3 drones). The top
+    # drone is above the middle of the base, not above a drone: no downwash on the others.
+    _need(n, 3, 'vertical_triangle')
+    h = math.sqrt(3) / 2
+    return np.array([[-0.5, 0, -h / 3], [0.5, 0, -h / 3], [0, 0, 2 * h / 3]])
+
+
 def _need(n, k, name):
     if n != k:
         raise ValueError(f'{name} needs exactly {k} drones, got {n}')
 
 
 SLOTS = {'line': _line, 'square': _square, 'diamond': _diamond, 'tetrahedron': _tetrahedron,
-         'rotating_square': _square}
-SHAPES = list(SLOTS)
+         'rotating_square': _square, 'triangle': _triangle, 'vertical_triangle': _vertical_triangle,
+         'rotating_triangle': _triangle}
+SHAPES = ['line', 'square', 'diamond', 'tetrahedron', 'rotating_square']   # the 4 drone library (FR4)
+THREE_DRONE_SHAPES = ['line', 'triangle', 'vertical_triangle', 'rotating_triangle']
 
 
 def _rot_z(a):
@@ -95,6 +113,6 @@ class Shape:
 
 
 def make_shape(name, n, **kw):
-    if name == 'rotating_square' and 'rate' not in kw:
+    if name.startswith('rotating') and 'rate' not in kw:
         kw['rate'] = arena.ROTATE_RATE
     return Shape(name, n, **kw)

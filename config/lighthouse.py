@@ -1,7 +1,8 @@
 """Lighthouse base station poses in the world frame.
 
 World frame: origin on the floor at the CENTRE of the 6 x 6 x 6 m cage, z up,
-+x towards the east wall, +y towards the north wall.
++x towards the east wall, +y towards the north wall. Since 9 Nov 2026 the drone's nose
+points along +y (north) and +x is on its right.
 
 The poses below are the PLANNED layout from the coverage planner
 (config/lighthouse_plan.json, 5 Nov): one base station at the centre of each
@@ -47,11 +48,25 @@ BASE_STATIONS = [
 ]
 
 # What is actually hanging on the walls right now, wall -> channel set on the
-# back of that base station. 7 Nov 2026: two stations on ADJACENT walls (W and S
-# in this frame) until the aluminium profiles for the other two arrive. When all
-# four are up, set INSTALLED = {'W': 1, 'E': 2, 'S': 3, 'N': 4} (or the real channels).
+# back of that base station. Two stations on ADJACENT walls (N and W in this frame)
+# until the aluminium profiles for the other two arrive. When all four are up, add
+# 'W' and 'S' with their real channels.
 # The simulator, the coverage map and lh_set_geometry all use only these.
-INSTALLED = {'W': 1, 'S': 2}
+INSTALLED = {'N': 1, 'W': 2, 'E': 3}
+
+# Real poses of the installed stations, solved from 13 floor marks on 29 Nov 2026 with 3 stations
+# (N, W and the new E; the S station is loose and left out). Earlier: 10 Nov, after LH1
+# was swapped for another unit (see ~/Edu/lab_shared/LAB_STATE.md, calibration log). Same numbers as config/lighthouse_system.yaml,
+# which is what goes to the drones. The frame is the same one the other project on this
+# hardware uses, so a drone needs no reload between them. cfclient's geometry wizard
+# stalls on cf1's firmware, so calibrate with scripts/lh_calibrate. The final-layout
+# simulator keeps the plan.
+MEASURED = {
+    'N': {'position': [-0.064, 2.946, 4.134], 'rotation_matrix': [[0.0228, 0.9997, 0.0004], [-0.7511, 0.0174, -0.66], [-0.6598, 0.0148, 0.7513]], 'source': 'measured'},
+    'W': {'position': [-2.963, -0.138, 4.085], 'rotation_matrix': [[0.7717, -0.0286, 0.6353], [0.0463, 0.9989, -0.0114], [-0.6343, 0.0382, 0.7722]], 'source': 'measured'},
+    'E': {'position': [2.771, 0.012, 2.874], 'rotation_matrix': [[-0.9063, -0.0562, -0.4188], [0.1036, -0.9904, -0.0914], [-0.4097, -0.1263, 0.9035]], 'source': 'measured'},
+}
+USE_MEASURED = True
 
 # Visibility rules, the same numbers the coverage planner uses.
 #   usable    = inside the full field of view, within RANGE_MAX, base station at
@@ -95,7 +110,8 @@ def configured(plan=False):
         if plan:
             out.append(bs)
         elif bs['wall'] in INSTALLED:
-            out.append(dict(bs, channel=INSTALLED[bs['wall']]))
+            pose = MEASURED.get(bs['wall'], {}) if USE_MEASURED else {}
+            out.append(dict(bs, channel=INSTALLED[bs['wall']], **pose))
     return [bs for bs in out
             if bs['position'] is not None
             and (bs.get('rotation_matrix') is not None

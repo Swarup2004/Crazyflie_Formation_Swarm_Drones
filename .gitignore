@@ -25,3 +25,11 @@ logs/*
 
 # cflib TOC cache (rebuilt automatically when connecting)
 cache/
+
+# Key flight evidence kept in the repo (cited in the final report)
+!logs/2026-11-29_225207_show_real_cbf*
+!logs/2026-11-29_221942_short_real_cbf*
+
+# Personal files, never published
+docs/Swarup_Patil_CV_Research.*
+docs/videos/*.zip

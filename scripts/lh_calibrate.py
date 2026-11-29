@@ -9,13 +9,13 @@ base station (each base station is solved on its own, so two also works).
 
 Floor marks (default 3x3 grid, 50 cm spacing, centre = origin):
 
-        +x  (roughly towards the base station)
+        +y  (forward, the way the nose points)
          ^
-   (+0.5,+0.5)  (+0.5,0)  (+0.5,-0.5)
-   ( 0  ,+0.5)  ( 0  ,0)  ( 0  ,-0.5)      +y = left, -y = right
-   (-0.5,+0.5)  (-0.5,0)  (-0.5,-0.5)
+   (-0.5,+0.5)  (0,+0.5)  (+0.5,+0.5)
+   (-0.5, 0  )  (0, 0  )  (+0.5, 0  )  -> +x (to the drone's right)
+   (-0.5,-0.5)  (0,-0.5)  (+0.5,-0.5)
 
-At EVERY point the drone must sit flat with its nose pointing along +x (same
+At EVERY point the drone must sit flat with its nose pointing along +y (same
 heading every time, parallel to your tape line) and its CENTRE on the mark.
 
     python -m scripts.lh_calibrate calibrate     # collect at each point, solve, write to drone
@@ -41,13 +41,16 @@ from cflib.localization import LighthouseConfigWriter
 from cflib.localization.lighthouse_bs_vector import LighthouseBsVector, LighthouseBsVectors
 from cflib.localization.lighthouse_cf_pose_sample import LhCfPoseSample
 
+from config import arena
 from scripts import cf_common as dc
 from scripts.lh_geometry_1bs import collect_angles, read_back_geos
 
 SAMPLES_FILE = os.path.join(dc.CONFIG_DIR, 'calib_samples.json')
 DEFAULT_POINTS = [(0, 0), (0.5, 0), (-0.5, 0), (0, 0.5), (0, -0.5),
                   (0.5, 0.5), (0.5, -0.5), (-0.5, 0.5), (-0.5, -0.5)]
-SENSORS = LhDeck4SensorPositions.positions
+SENSORS = LhDeck4SensorPositions.positions  # in the drone's own frame (x = nose, y = left)
+DRONE_TO_WORLD = Rotation.from_euler('z', arena.NOSE_YAW_RAD).as_matrix()  # nose along world +y
+WORLD_SENSORS = (DRONE_TO_WORLD @ np.asarray(SENSORS).T).T
 BAD_POINT_MM = 25  # per-point fit error above this = point probably misplaced
 
 
@@ -70,7 +73,7 @@ def predict_angles(rotvec, t, points):
     R = Rotation.from_rotvec(rotvec).as_matrix()
     out = []
     for p in points:
-        for s in SENSORS:
+        for s in WORLD_SENSORS:
             v = R.T @ (np.asarray(p) + s - t)
             out.append((np.arctan2(v[1], v[0]), np.arctan2(v[2], v[0])))
     return np.array(out)
@@ -85,8 +88,8 @@ def initial_guesses(samples):
         s = LhCfPoseSample({0: vecs})
         s.augment_with_ippe(SENSORS)
         for pose in s.ippe_solutions[0]:
-            guesses.append((Rotation.from_matrix(pose.rot_matrix).as_rotvec(),
-                            pose.translation + np.asarray(p)))
+            guesses.append((Rotation.from_matrix(DRONE_TO_WORLD @ pose.rot_matrix).as_rotvec(),
+                            DRONE_TO_WORLD @ pose.translation + np.asarray(p)))
     return guesses
 
 
@@ -137,7 +140,7 @@ def report_and_make_geos(by_bs):
               f'  (distance from origin {np.linalg.norm(t):.2f} m)')
         print('  Fit error per point (should be under ~20 mm):')
         for (p, _), e in zip(samples, err_mm):
-            flag = '   <- CHECK this point (misplaced or nose not along +x?)' if e > BAD_POINT_MM else ''
+            flag = '   <- CHECK this point (misplaced or nose not along +y?)' if e > BAD_POINT_MM else ''
             ok &= e <= BAD_POINT_MM
             print(f'    ({p[0]:+.2f}, {p[1]:+.2f}, {p[2]:+.2f})  {e:5.1f} mm{flag}')
         geo = LighthouseBsGeometry()
@@ -176,7 +179,7 @@ def cmd_calibrate(args):
     with SyncCrazyflie(uri, cf=Crazyflie(rw_cache=dc.CACHE_DIR)) as scf:
         cf = scf.cf
         print(f'Connected to {uri}\n')
-        print('At every point: drone FLAT, centre on the mark, nose along +x (same heading every time).')
+        print('At every point: drone FLAT, centre on the mark, nose along +y (same heading every time).')
         print('Take your hands away and stand out of the line of sight before pressing Enter.\n')
         for i, p in enumerate(points):
             while True:
@@ -252,7 +255,7 @@ def cmd_verify(args):
     rows = []
     with SyncCrazyflie(uri, cf=Crazyflie(rw_cache=dc.CACHE_DIR)) as scf:
         print(f'Connected to {uri}')
-        print('Put the drone on the ORIGIN mark first (nose along +x).')
+        print('Put the drone on the ORIGIN mark first (nose along +y).')
         ask('Enter when ready: ')
         dc.reset_and_wait_for_estimator(scf)
         for i, p in enumerate(points):

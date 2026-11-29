@@ -16,6 +16,7 @@
 - Never copy or import RL code, MARLAS policies, reward functions or trained models.
 - No learning-based planning or control in this project. Everything here is classical.
 - Never modify anything in ../Independent_RL. Copy files into this repo instead.
+- Hardware facts shared by both projects (drone status, firmware, calibration, tape frame) live in ~/Edu/lab_shared/LAB_STATE.md. Read it right before hardware work, and add a line to its Latest status after any flight, calibration, flash or fault, because the chat for the other project reads it too. It is the only thing the two projects share on purpose.
 
 ## Architecture (centralized star)
 
@@ -55,10 +56,11 @@ NFR1 to NFR6 (qualitative): Responsiveness, Accuracy, Safety, Robustness, Usabil
 ## Hardware status
 
 - 3 Crazyflie 2.1 are flyable.
-- 1 Lighthouse deck, 1 Crazyradio.
+- 3 Lighthouse decks (cf1, cf2, cf3), 1 Crazyradio. Addresses E7E7E7E701 to 03 were set on 8 Nov 2026.
 - 2 Lighthouse base stations hang on two adjacent walls (7 Nov 2026); the other 2 follow when the aluminium profiles arrive. config/lighthouse.py INSTALLED lists what is up, and config/arena.py FLIGHT_BOX keeps flights in a 2 x 2 m box at the centre until all 4 are up. Simulator and tests use the final 4-station design (config/site.py); add --today to rehearse the lab setup. Flight-day runbook: docs/hardware/FLIGHT_DAY_2BS.md.
 - One drone already does takeoff, hover and land with Lighthouse.
-- Still needed: 3 more decks.
+- Still needed: 1 more deck, for a 4th drone.
+- All three drones hold the 10 Nov 2026 calibration (13 floor marks after the LH1 swap, done from the other project). config/lighthouse_system.yaml is a copy of it, in the frame both projects share, so no reload is needed between them. Stations are on the N (channel 1) and W (channel 2) walls. World axes: x to the drone's right, y forward, z up. The nose always points along +y, yaw 90 degrees (config/arena.py NOSE_YAW_DEG). Floor marks are named directly in these axes.
 
 ## Rules
 

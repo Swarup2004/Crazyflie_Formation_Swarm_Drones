@@ -11,6 +11,7 @@ import os
 import select
 import sys
 import threading
+import time
 
 
 class KeyWatcher:
@@ -18,6 +19,7 @@ class KeyWatcher:
         self.land = threading.Event()
         self.kill = threading.Event()
         self._stop = threading.Event()
+        self._paused = threading.Event()
         self._thread = None
         self._old = None
         self.enabled = sys.stdin.isatty()
@@ -36,6 +38,9 @@ class KeyWatcher:
 
     def _run(self, fd):
         while not self._stop.is_set():
+            if self._paused.is_set():
+                time.sleep(0.02)
+                continue
             ready, _, _ = select.select([fd], [], [], 0.05)
             if not ready:
                 continue
@@ -44,6 +49,20 @@ class KeyWatcher:
                 self.land.set()
             elif ch == 'k':
                 self.kill.set()
+
+    def pause(self):
+        """Stop reading keys and give the terminal back, so input() gets every character."""
+        self._paused.set()
+        time.sleep(0.1)                           # let a select() in progress finish
+        if self.enabled and self._old is not None:
+            import termios
+            termios.tcsetattr(sys.stdin.fileno(), termios.TCSADRAIN, self._old)
+
+    def resume(self):
+        if self.enabled and self._old is not None:
+            import tty
+            tty.setcbreak(sys.stdin.fileno())
+        self._paused.clear()
 
     def __exit__(self, *exc):
         self._stop.set()

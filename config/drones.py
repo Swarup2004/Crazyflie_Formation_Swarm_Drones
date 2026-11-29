@@ -21,7 +21,8 @@ def uri(number):
     return f'radio://0/{CHANNEL}/{DATARATE}/{address(number):010X}'
 
 
-# number -> name. cf1 is the one with the Lighthouse deck (Oct 2026).
+# number -> name. cf1, cf2 and cf3 got these addresses on 8 Nov 2026 (no need to run
+# set_address again) and all three have a Lighthouse deck. cf4 is not set up yet.
 DRONES = {
     1: 'cf1',
     2: 'cf2',

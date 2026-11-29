@@ -15,6 +15,7 @@ FINAL_INSTALLED = {bs['wall']: bs['channel'] for bs in lighthouse.BASE_STATIONS}
 
 def use_final_layout():
     lighthouse.INSTALLED = dict(FINAL_INSTALLED)
+    lighthouse.USE_MEASURED = False
     arena.FLIGHT_BOX = None
 
 

@@ -1,0 +1,196 @@
+{
+ "outcome": "completed",
+ "real": true,
+ "use_cbf": true,
+ "drones": [
+  "cf1",
+  "cf2",
+  "cf3",
+  "cf4"
+ ],
+ "duration_s": 53.943971417000284,
+ "steps": [
+  {
+   "step": "line",
+   "plan_ms": 0.3077910005231388,
+   "duration_planned": 5.16986231844327,
+   "assignment": {
+    "cf1": 0,
+    "cf2": 2,
+    "cf3": 1,
+    "cf4": 3
+   },
+   "max_dist": 1.3786299515848721,
+   "arrival": {
+    "cf1": 4.465141791999486,
+    "cf2": 4.358769666999251,
+    "cf3": 3.922998916999859,
+    "cf4": 4.413654416999634
+   },
+   "all_arrived": true,
+   "arrival_spread": 0.5421428749996267,
+   "transition_time": 4.465141791999486,
+   "hold_rms_m": 0.06011917988024857,
+   "min_metric": 4.676500353421943
+  },
+  {
+   "step": "square",
+   "plan_ms": 0.157667000166839,
+   "duration_planned": 4.192581332771771,
+   "assignment": {
+    "cf1": 2,
+    "cf2": 3,
+    "cf3": 1,
+    "cf4": 0
+   },
+   "max_dist": 1.1180216887391388,
+   "arrival": {
+    "cf1": 3.7634323749998657,
+    "cf2": 3.7634323749998657,
+    "cf3": 3.7109287920002316,
+    "cf4": 3.7634323749998657
+   },
+   "all_arrived": true,
+   "arrival_spread": 0.05250358299963409,
+   "transition_time": 3.657468291999976,
+   "hold_rms_m": 0.02206036541452161,
+   "min_metric": 4.701542300139392
+  },
+  {
+   "step": "diamond",
+   "plan_ms": 0.17008400027407333,
+   "duration_planned": 2.3686822754309276,
+   "assignment": {
+    "cf1": 2,
+    "cf2": 3,
+    "cf3": 1,
+    "cf4": 0
+   },
+   "max_dist": 0.5830764464506931,
+   "arrival": {
+    "cf1": 2.4778854159994808,
+    "cf2": 2.372949040999629,
+    "cf3": 2.4260548749998634,
+    "cf4": 2.4260548749998634
+   },
+   "all_arrived": true,
+   "arrival_spread": 0.10493637499985198,
+   "transition_time": 2.2669559999994817,
+   "hold_rms_m": 0.025438522383437103,
+   "min_metric": 5.5538065024509695
+  },
+  {
+   "step": "tetrahedron",
+   "plan_ms": 0.4232080000292626,
+   "duration_planned": 3.7779853035014197,
+   "assignment": {
+    "cf1": 3,
+    "cf2": 2,
+    "cf3": 1,
+    "cf4": 0
+   },
+   "max_dist": 1.0074627476003786,
+   "arrival": {
+    "cf1": 3.3311210829997435,
+    "cf2": 3.2250321250003253,
+    "cf3": 3.4412864579999223,
+    "cf4": 3.3311210829997435
+   },
+   "all_arrived": true,
+   "arrival_spread": 0.21625433299959695,
+   "transition_time": 3.2250321250003253,
+   "hold_rms_m": 0.03668235943105436,
+   "min_metric": 3.634855950072544
+  },
+  {
+   "step": "rotating_square",
+   "plan_ms": 0.19658400015032385,
+   "duration_planned": 3.507805378838897,
+   "assignment": {
+    "cf1": 3,
+    "cf2": 2,
+    "cf3": 1,
+    "cf4": 0
+   },
+   "max_dist": 0.9354147676903726,
+   "arrival": {
+    "cf1": 3.229466124999817,
+    "cf2": 3.123109915999521,
+    "cf3": 3.229466124999817,
+    "cf4": 3.229466124999817
+   },
+   "all_arrived": true,
+   "arrival_spread": 0.10635620900029608,
+   "transition_time": 3.06907420799962,
+   "hold_rms_m": 0.07511683376456857,
+   "min_metric": 3.7576721517450142
+  },
+  {
+   "step": "line",
+   "plan_ms": 0.13545799993153196,
+   "duration_planned": 3.1674650872180488,
+   "assignment": {
+    "cf1": 3,
+    "cf2": 1,
+    "cf3": 0,
+    "cf4": 2
+   },
+   "max_dist": 0.8446573565914797,
+   "arrival": {
+    "cf1": 3.0096138750004684,
+    "cf2": 2.8464342080005736,
+    "cf3": 3.0096138750004684,
+    "cf4": 2.956951250000202
+   },
+   "all_arrived": true,
+   "arrival_spread": 0.16317966699989483,
+   "transition_time": 2.7922805420002987,
+   "hold_rms_m": 0.0241399428770091,
+   "min_metric": 5.736085579711811
+  }
+ ],
+ "transitions_completed": 6,
+ "min_ellipsoid_metric_measured": 3.634855950072544,
+ "min_metric_pair": [
+  "cf1",
+  "cf2"
+ ],
+ "separation_breaches": 0,
+ "plan_ms_max": 0.4232080000292626,
+ "arrival_spread_max_s": 0.5421428749996267,
+ "hold_rms_max_m": 0.07511683376456857,
+ "telemetry_age_ms": {
+  "mean": 32.93439785150992,
+  "p95": 51.08035799976278,
+  "max": 172.6338329999635
+ },
+ "telemetry_rate_hz": {
+  "cf1": 19.98369737494469,
+  "cf2": 19.98369737494469,
+  "cf3": 19.98369737494469,
+  "cf4": 19.98369737494469
+ },
+ "cbf": {
+  "cycles": 707,
+  "active_cycles": 0,
+  "fallbacks": 0,
+  "solve_ms_mean": 0.34180338615792255,
+  "solve_ms_max": 0.638874999822292
+ },
+ "safety_events": [],
+ "config": {
+  "R_XY": 0.15,
+  "R_Z": 0.3,
+  "CBF_MARGIN": 0.1,
+  "CBF_GAMMA": 2.0,
+  "V_MAX": 0.5,
+  "A_MAX": 0.6,
+  "LINK_TIMEOUT": 0.3,
+  "FORMATION_TOL": 0.1,
+  "TAKEOFF_HEIGHT": 0.5
+ },
+ "files": {
+  "csv": "/Users/swarup/Edu/Crazyformation/logs/2026-11-29_225207_show_real_cbf.csv",
+  "events": "/Users/swarup/Edu/Crazyformation/logs/2026-11-29_225207_show_real_cbf_events.jsonl"
+ }
+}

@@ -106,6 +106,7 @@ class SimSwarm(SwarmBackend):
         self.state = None
         self.injections = []          # (time, kind, drone)
         self.min_true_metric = float('inf')
+        self.led_history = []         # every set_leds call, for the tests
 
     # ---- clock ---------------------------------------------------------------------
     def now(self):
@@ -179,6 +180,9 @@ class SimSwarm(SwarmBackend):
             d = self.all[n]
             if d.link_up and d.flying:
                 d.mode = 'falling'
+
+    def set_leds(self, modes):
+        self.led_history.append(dict(modes))
 
     # ---- failure injection ------------------------------------------------------------
     def inject(self, kind, drone, at):

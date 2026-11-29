@@ -123,7 +123,8 @@ class Scene:
         for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
             axis.pane.set_alpha(0.0)
 
-    def draw(self, frames, k, message=''):
+    def draw(self, frames, k, message='', playback=False):
+        """playback=True: a saved video or GIF, so no 'looking back' note on earlier frames."""
         if not frames:
             self.info.set_text(message)
             return
@@ -153,7 +154,7 @@ class Scene:
         self.head.set_xdata([f['t'], f['t']])
         self.ax2.set_xlim(0, max(10.0, frames[-1]['t'] * 1.05))
         m = f['min']
-        lines = [f"t      {f['t']:6.1f} s" + ('' if k == len(frames) - 1 else f"   (looking back, latest {frames[-1]['t']:.1f} s)"),
+        lines = [f"t      {f['t']:6.1f} s" + ('' if playback or k == len(frames) - 1 else f"   (looking back, latest {frames[-1]['t']:.1f} s)"),
                  f"phase  {f['phase']}", f"step   {f['step']}",
                  f"closest pair  {'on ground' if m is None else f'{m:.2f}'}"
                  + ('   INSIDE KEEP-OUT' if m is not None and m < 1 else ''), '']
@@ -468,7 +469,8 @@ def main():
         scene = Scene(fig, names, title, controls=False)
         step = max(1, round(2 * args.speed))                  # frames are 50 ms apart; GIF at 10 fps
         ks = list(range(0, len(frames), step)) + [len(frames) - 1]
-        anim = FuncAnimation(fig, lambda i: scene.draw(frames, ks[i]), frames=len(ks), cache_frame_data=False)
+        anim = FuncAnimation(fig, lambda i: scene.draw(frames, ks[i], playback=True), frames=len(ks),
+                             cache_frame_data=False)
         anim.save(args.save, writer=PillowWriter(fps=10), dpi=70)
         print(f'Saved {args.save} ({len(ks)} frames)')
         return anim

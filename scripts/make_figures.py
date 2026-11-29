@@ -11,7 +11,10 @@ import json
 import os
 import shutil
 
-from config import arena
+# The figures show the final 4-station design, not the small flight box used today.
+from config.site import use_final_layout
+use_final_layout()
+from config import arena  # noqa: E402
 from gcs.mission import Mission, build_sequence
 from scripts import analyze_run
 from scripts import cf_common as dc

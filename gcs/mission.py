@@ -71,7 +71,7 @@ def _reflect(names, refs):
     return 2 * c - refs
 
 
-SEQUENCES = ['show', 'hover', 'sync', 'cross']
+SEQUENCES = ['show', 'demo', 'short', 'hover', 'sync', 'cross']
 
 
 def build_sequence(kind, n, hold=None):
@@ -82,8 +82,31 @@ def build_sequence(kind, n, hold=None):
         if n == 4:
             return [shape_step(s, n, hold) for s in
                     ('line', 'square', 'diamond', 'tetrahedron', 'rotating_square', 'line')]
+        if n == 3:
+            # Fits the 2 x 2 m flight box. The vertical triangle is lower and smaller so
+            # its top drone stays under the 1.5 m ceiling.
+            return [shape_step('line', n, hold, scale=0.8), shape_step('triangle', n, hold),
+                    shape_step('vertical_triangle', n, hold, scale=0.8, center=(arena.SHOW_CENTER[0], arena.SHOW_CENTER[1], 0.8)),
+                    shape_step('rotating_triangle', n, hold), shape_step('line', n, hold, scale=0.8)]
         return [shape_step('line', n, hold), shape_step('line', n, hold, yaw=math.pi / 2),
                 shape_step('line', n, hold)]
+    if kind == 'short':
+        # Founder's Day, 20 Nov 2026: short and low. Line, then triangle, at 0.8 m instead of
+        # 1.2 m, about 25 s in the air. The drones lost lift several times that day after
+        # 15 to 45 s at 1.2 m, so this keeps the time and the fall height down.
+        low = (arena.SHOW_CENTER[0], arena.SHOW_CENTER[1], 0.8)
+        if n == 3:
+            return [shape_step('line', n, hold, scale=0.8, center=low), shape_step('triangle', n, hold, center=low)]
+        return [shape_step('line', n, hold, center=low)]
+    if kind == 'demo' and n == 3:
+        # Founder's Day, 20 Nov 2026: the 3-drone show without the vertical triangle. Two of
+        # that day's three falls came at a bottom corner of the vertical triangle, under the
+        # top drone. Every drone stays at the same height, so none flies under another.
+        return [shape_step('line', n, hold, scale=0.8), shape_step('triangle', n, hold),
+                shape_step('rotating_triangle', n, hold), shape_step('line', n, hold, scale=0.8)]
+    if kind == 'demo':
+        kind = 'show'
+        return build_sequence(kind, n, hold)
     if kind == 'sync':
         # Test ladder step 5: all move in parallel, then the front and back pairs alternately.
         steps = [shape_step('square' if n == 4 else 'line', n, hold),
@@ -225,6 +248,7 @@ class Mission:
         if self.flying and metric < self.stats['min_metric']:
             self.stats['min_metric'], self.stats['min_metric_pair'] = metric, pair
 
+        self._blink(now)
         if not self.landing:
             sp = None
             if stream and self.sp_sent is not None and not self.ground:   # on the ground nothing follows them
@@ -270,10 +294,28 @@ class Mission:
                 self.b.send_setpoints({n: self.refs[i] for i, n in enumerate(self.names)})
                 self._log_rows(self.state.snapshot(), 'hover', 'safety hover')
                 self.b.wait(arena.CONTROL_PERIOD)
-        self._land_all(reason=violations[0].kind, t_detect=t_detect)
+        self._land_all(reason=violations[0].kind, t_detect=t_detect, fault={d for v in violations for d in v.drones})
         raise Abort(f'safety stop: {violations[0].detail}')
 
-    def _land_all(self, reason, t_detect=None):
+    def _blink(self, now):
+        """Filming aid: front red LEDs blink while flying (arena.LED_IN_FLIGHT = 'blink')."""
+        if not (self.flying and not self.landing and getattr(arena, 'LED_IN_FLIGHT', 'quiet') == 'blink'):
+            return
+        on = int((now - self.t_run0) / arena.LED_BLINK_HALF_PERIOD) % 2 == 0
+        if on != getattr(self, '_blink_on', None):
+            self._blink_on = on
+            self._leds({n: 'show' if on else 'quiet' for n in self.names})
+
+    def _leds(self, modes):
+        """Visual aid only: a failure here must never affect the flight."""
+        if not arena.LED_QUIET_IN_FLIGHT:
+            return
+        try:
+            self.b.set_leds(modes)
+        except Exception as e:
+            self._event('led_error', detail=str(e))
+
+    def _land_all(self, reason, t_detect=None, fault=()):
         if self.landing:
             return
         self.landing = True
@@ -287,6 +329,7 @@ class Mission:
                     response_ms=None if t_detect is None else (t_cmd - t_detect) * 1000)
         self.out(f'-> land all ({reason})' + ('' if t_detect is None else
                                               f', land command {1000 * (t_cmd - t_detect):.0f} ms after detection'))
+        self._leds({n: 'fault' if n in fault else 'normal' for n in self.names})
         t_end = t_cmd + duration + 1.0
         try:
             while self.now() < t_end:
@@ -300,6 +343,7 @@ class Mission:
 
     def _kill(self, reason):
         self.b.emergency_stop(self.names)
+        self._leds({n: 'normal' for n in self.names})
         self._event('kill', reason=reason)
         self.out(f'!! EMERGENCY STOP: all motors cut ({reason})')
         self.flying = False
@@ -308,6 +352,7 @@ class Mission:
 
     # ---- phases ----------------------------------------------------------------------------
     def _takeoff(self):
+        self._leds({n: 'quiet' for n in self.names})
         self.b.arm(self.names)
         self.b.wait(1.0 if self.b.is_real else 0.1)
         self.out(f'-> take off to {arena.TAKEOFF_HEIGHT:.2f} m')
@@ -393,6 +438,7 @@ class Mission:
                 self.out(f'  {n}: not connected ({str(e)[:60]})')
             if errors:
                 raise Abort(f'not all drones connected: {sorted(errors)}')
+            self._leds({n: 'normal' for n in self.b.names})   # clears a fault light from the last run
             self.out('Pre-flight checks...')
             reasons = self.b.preflight()
             for n in self.b.names:

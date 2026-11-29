@@ -134,7 +134,18 @@ def main():
     print(f"{title}: {names}, sequence {args.sequence}, "
           f"CBF {'off' if args.no_cbf else 'on'}" + (f', faults {args.inject}' if args.inject else ''))
     keys = KeyWatcher() if (args.real or args.ground or args.realtime) else None
-    mission = Mission(backend, names, use_cbf=not args.no_cbf, tag=tag, keys=keys, confirm=confirm,
+
+    def ask(flying):
+        # The key watcher reads the same keyboard, so it must not run during the prompt.
+        if keys is not None:
+            keys.pause()
+        try:
+            return confirm(flying)
+        finally:
+            if keys is not None:
+                keys.resume()
+
+    mission = Mission(backend, names, use_cbf=not args.no_cbf, tag=tag, keys=keys, confirm=ask,
                       faults=fault_list)
     if keys is not None:
         with keys:
