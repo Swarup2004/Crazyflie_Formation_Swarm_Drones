@@ -33,3 +33,6 @@ cache/
 # Personal files, never published
 docs/Swarup_Patil_CV_Research.*
 docs/videos/*.zip
+
+# RL training checkpoints (the final model is kept)
+ftc/models/ckpt/

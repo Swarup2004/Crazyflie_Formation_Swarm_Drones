@@ -13,8 +13,12 @@
 
 - ../Independent_RL is a different course: an independent study with Prof. Sandeep Manjanna on MARLAS multi-UAV reinforcement learning. Both projects use the same hardware.
 - From it, only reuse hardware setup: the Python environment, cflib connection helpers, radio URIs, Lighthouse geometry, takeoff, hover, land and logging helpers.
-- Never copy or import RL code, MARLAS policies, reward functions or trained models.
-- No learning-based planning or control in this project. Everything here is classical.
+- Never copy or import RL code, MARLAS policies, reward functions or trained models from ../Independent_RL.
+- Formation planning, assignment, the CBF and the safety monitor stay classical.
+- Exception since 3 Dec 2026 (user's decision): `ftc/` holds an RL fault-tolerant hover controller, the user's own
+  PID + PPO hybrid (github.com/Swarup2004/RL-Based-Fault-Tolerant-Control-of-a-Quadrotor), fine-tuned for our drones,
+  not from Independent_RL. It is a separate extension, trained and tested in simulation first, and never
+  part of the formation show until proven on a single drone.
 - Never modify anything in ../Independent_RL. Copy files into this repo instead.
 - Hardware facts shared by both projects (drone status, firmware, calibration, tape frame) live in ~/Edu/lab_shared/LAB_STATE.md. Read it right before hardware work, and add a line to its Latest status after any flight, calibration, flash or fault, because the chat for the other project reads it too. It is the only thing the two projects share on purpose.
 
